@@ -1,6 +1,6 @@
 # Phase 3 — Inside Kerberos laboratory runbook
 
-Status: scripts prepared; actual AD and SQL execution pending. Use only a disposable, isolated BANK.LOCAL domain and two dedicated SQL Server 2022 instances. No production changes. Do not copy passwords, tickets or actual production names into evidence. Windows PowerShell with RSAT ActiveDirectory is required for AD scripts; SSMS in SQLCMD mode for scripts containing :setvar. Use current MSOLEDBSQL with encryption options supported by installed provider (adjust Mandatory to the equivalent supported setting if required; do not disable certificate validation).
+Status: scripts prepared; actual AD and SQL execution pending. Use only a disposable, isolated FIRMA.PL domain and two dedicated SQL Server 2022 instances. No production changes. Do not copy passwords, tickets or actual production names into evidence. Windows PowerShell with RSAT ActiveDirectory is required for AD scripts; SSMS in SQLCMD mode for scripts containing :setvar. Use current MSOLEDBSQL with encryption options supported by installed provider (adjust Mandatory to the equivalent supported setting if required; do not disable certificate validation).
 
 ## Sequence and acceptance
 
@@ -14,7 +14,7 @@ Status: scripts prepared; actual AD and SQL execution pending. Use only a dispos
 | 6 | SQL A / administrator | scripts/07-Setup-LinkedServer.sql | dedicated mapping only, no global mapping |
 | 7 | remote SSMS on A / lab user | scripts/09-Test-DoubleHop.sql with ExpectSuccess=0 | remote failure; verify logs before attributing to delegation |
 | 8 | RSAT / AD operator | scripts/08-Manage-LabKCD.ps1 -Mode Inspect, then Apply -LabOnly -WhatIf, then Apply -LabOnly | only specified target SPN added, recovery state retained |
-| 9 | remote SSMS on A / lab user | fresh session after AD replication and ticket refresh; script 09 with ExpectSuccess=1 | identity BANK\KerberosLabUser, KERBEROS and row 1 on B |
+| 9 | remote SSMS on A / lab user | fresh session after AD replication and ticket refresh; script 09 with ExpectSuccess=1 | identity FIRMA\KerberosLabUser, KERBEROS and row 1 on B |
 | 10 | SQL A and B / administrator | scripts/10-Inspect-SQL.sql | evidence of actual logins, transport and mappings |
 | 11 | RSAT / AD operator | script 08 -Mode Rollback -LabOnly with same StatePath and parameters | added SPN removed |
 | 12 | remote SSMS / lab user | new session after ticket/cache expiry or controlled lab reset; script 09 ExpectSuccess=0 | failure returns; existing tickets may remain valid |
