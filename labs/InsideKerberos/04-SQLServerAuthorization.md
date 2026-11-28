@@ -38,18 +38,18 @@ Czy zmiana członkostwa w AD natychmiast zmieni wszystkie aktywne sesje SQL? Nie
 
 ## LAB: konto zwykłe, dostęp przez grupę
 
-W odizolowanej domenie utwórz grupę BANK\KerberosLabReaders i dodaj do niej KerberosLabUser. Odśwież sesję logowania użytkownika, aby członkostwo było widoczne. Na SQL A administrator tworzy wyłącznie dedykowane obiekty (zakładamy, że jeszcze nie istnieją):
+W odizolowanej domenie utwórz grupę FIRMA\KerberosLabReaders i dodaj do niej KerberosLabUser. Odśwież sesję logowania użytkownika, aby członkostwo było widoczne. Na SQL A administrator tworzy wyłącznie dedykowane obiekty (zakładamy, że jeszcze nie istnieją):
 
 ```sql
-CREATE LOGIN [BANK\KerberosLabReaders] FROM WINDOWS;
+CREATE LOGIN [FIRMA\KerberosLabReaders] FROM WINDOWS;
 GO
 CREATE DATABASE KerberosLab;
 GO
 USE KerberosLab;
-CREATE USER [BANK\KerberosLabReaders] FOR LOGIN [BANK\KerberosLabReaders];
+CREATE USER [FIRMA\KerberosLabReaders] FOR LOGIN [FIRMA\KerberosLabReaders];
 CREATE TABLE dbo.Probe(Id int PRIMARY KEY);
 INSERT dbo.Probe VALUES (1);
-GRANT SELECT ON dbo.Probe TO [BANK\KerberosLabReaders];
+GRANT SELECT ON dbo.Probe TO [FIRMA\KerberosLabReaders];
 GO
 ```
 
