@@ -1,6 +1,6 @@
 # Inside Kerberos #1 — Co dzieje się po wpisaniu hasła?
 
-Wyobraź sobie, że uruchamiasz DEWELOPER, wpisujesz BANK\KerberosLabUser i hasło. Zanim otworzysz SSMS, Windows ustanawia sesję logowania. W typowym scenariuszu online hasło nie jest wysyłane do KDC w komunikacie Kerberos.
+Wyobraź sobie, że uruchamiasz DEWELOPER, wpisujesz FIRMA\KerberosLabUser i hasło. Zanim otworzysz SSMS, Windows ustanawia sesję logowania. W typowym scenariuszu online hasło nie jest wysyłane do KDC w komunikacie Kerberos.
 
 ## Od ekranu logowania do TGT
 
@@ -49,8 +49,8 @@ Na stacji domenowej, w zwykłej sesji testowej:
 ```powershell
 whoami /user
 whoami /groups
-nltest /dsgetdc:bank.local
-Resolve-DnsName -Type SRV _kerberos._tcp.bank.local
+nltest /dsgetdc:firma.pl
+Resolve-DnsName -Type SRV _kerberos._tcp.firma.pl
 klist tgt
 klist
 w32tm /query /status
@@ -62,7 +62,7 @@ Na DC, przy włączonym audycie Kerberos i uprawnieniu do odczytu Security:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4768,4771; StartTime=(Get-Date).AddMinutes(-15)} -MaxEvents 30
 ```
 
-Oczekuj TGT dla krbtgt/BANK.LOCAL, jeśli logowanie rzeczywiście korzystało z Kerberosa. 4768 wskazuje żądanie TGT, 4771 niepowodzenie pre-authentication. Nie wywołuj serii błędnych logowań, aby uniknąć blokad.
+Oczekuj TGT dla krbtgt/FIRMA.PL, jeśli logowanie rzeczywiście korzystało z Kerberosa. 4768 wskazuje żądanie TGT, 4771 niepowodzenie pre-authentication. Nie wywołuj serii błędnych logowań, aby uniknąć blokad.
 
 ## Interpretacja i mity
 
