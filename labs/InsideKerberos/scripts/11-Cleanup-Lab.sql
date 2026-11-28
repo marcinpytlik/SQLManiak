@@ -14,12 +14,12 @@ IF EXISTS(SELECT 1 FROM sys.dm_exec_sessions WHERE database_id=DB_ID(N'KerberosL
     THROW 51034,'Close lab sessions first.',1;
 IF N'$(SourceInstance)'=N'YES'
 BEGIN
-    IF EXISTS(SELECT 1 FROM sys.servers WHERE name=N'KERBEROS_LAB_B' AND data_source<>N'SQLB.bank.local,1530')
+    IF EXISTS(SELECT 1 FROM sys.servers WHERE name=N'KERBEROS_LAB_B' AND data_source<>N'SQLB.firma.pl,1313')
         THROW 51035,'Unexpected linked server destination.',1;
     IF EXISTS(SELECT 1 FROM sys.servers WHERE name=N'KERBEROS_LAB_B')
         EXEC sys.sp_dropserver @server=N'KERBEROS_LAB_B',@droplogins=N'droplogins';
     -- Operator must confirm this individual login was created by script 07.
-    IF SUSER_ID(N'BANK\KerberosLabUser') IS NOT NULL DROP LOGIN [BANK\KerberosLabUser];
+    IF SUSER_ID(N'FIRMA\KerberosLabUser') IS NOT NULL DROP LOGIN [FIRMA\KerberosLabUser];
 END;
 DROP DATABASE KerberosLab;
-IF SUSER_ID(N'BANK\KerberosLabReaders') IS NOT NULL DROP LOGIN [BANK\KerberosLabReaders];
+IF SUSER_ID(N'FIRMA\KerberosLabReaders') IS NOT NULL DROP LOGIN [FIRMA\KerberosLabReaders];
