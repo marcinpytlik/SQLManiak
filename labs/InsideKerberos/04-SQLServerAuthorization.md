@@ -12,6 +12,30 @@ flowchart TD
  F --> G[Uprawnienia do obiektu]
 ```
 
+
+![Granica uwierzytelnienia i autoryzacji](diagrams/04-authorization.svg)
+
+## Bilet nie jest loginem
+
+KDC nie sprawdza katalogu sys.server_principals. Wystawienie Service Ticket oznacza, że spełniono wymagania Kerberosa dla usługi, nie że administrator SQL przyznał użytkownikowi dostęp. Po zaakceptowaniu biletu Windows udostępnia kontekst bezpieczeństwa, a SQL buduje swój token logowania.
+
+### Przykład z grupą
+
+KerberosLabUser należy do KerberosLabReaders. Na instancji istnieje login grupowy, lecz nie istnieje osobny login użytkownika. Silnik może dopuścić użytkownika poprzez grupę. Na poziomie bazy mapowanie i GRANT SELECT mogą być nadane tej samej grupie. Tożsamość w ORIGINAL_LOGIN pozostaje tożsamością użytkownika.
+
+| Obserwacja | Warstwa |
+|---|---|
+| auth_scheme = KERBEROS | Uwierzytelnianie połączenia |
+| sys.login_token | Kontekst serwerowy |
+| sys.user_token | Kontekst bazy |
+| HAS_PERMS_BY_NAME | Efektywne uprawnienia |
+
+DENY może ograniczyć prawa uzyskane przez inne grupy, z wyjątkami wynikającymi z modelu uprawnień SQL (np. sysadmin). Nie używaj konta sysadmin do testowania zwykłych odmów. Błąd 18456 nie przesądza samodzielnie o przyczynie: sprawdź stan w error log.
+
+### Pytanie kontrolne
+
+Czy zmiana członkostwa w AD natychmiast zmieni wszystkie aktywne sesje SQL? Nie. Tokeny, bilety i istniejące połączenia mają własny cykl życia. Testuj w świeżej sesji, po odświeżeniu poświadczeń.
+
 ## LAB: konto zwykłe, dostęp przez grupę
 
 W odizolowanej domenie utwórz grupę BANK\KerberosLabReaders i dodaj do niej KerberosLabUser. Odśwież sesję logowania użytkownika, aby członkostwo było widoczne. Na SQL A administrator tworzy wyłącznie dedykowane obiekty (zakładamy, że jeszcze nie istnieją):
