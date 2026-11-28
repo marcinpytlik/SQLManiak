@@ -11,6 +11,32 @@ flowchart TD
  D -->|Tak| F[Uprawnienia SQL B i baza]
 ```
 
+![Diagnostyka warstwa po warstwie](diagrams/06-diagnostics.svg)
+
+## Incydent: pierwszy Hop działa, drugi nie
+
+Nie zaczynaj od modyfikacji delegacji. Zapisz czas, nazwę klienta, docelową nazwę połączenia, port, tożsamość i dokładny komunikat. Ustal, czy błąd występuje na A czy B. Błąd transportu nie jest błędem Kerberosa, a 18456 nie musi oznaczać problemu SPN.
+
+### Macierz dowodów
+
+| Test | Co potwierdza | Czego nie potwierdza |
+|---|---|---|
+| Test-NetConnection | Dostępność TCP | TLS, Kerberos, uprawnienia |
+| setspn -Q | Rejestrację SPN | Dostępność klucza na usłudze |
+| klist get | Wydanie biletu | Akceptację przez SQL |
+| auth_scheme na A | Protokół pierwszej sesji | Delegację na B |
+| ORIGINAL_LOGIN na B | Tożsamość zdalnej sesji | Samodzielnie nie potwierdza metody uwierzytelniania |
+
+Test dostępności B wykonany na kliencie nie zastępuje testu z hosta A. W przypadku FCI sprawdzaj rzeczywisty aktywny węzeł oraz nazwę wirtualną. Przy SSIS ustal tożsamość procesu wykonawczego, nie tylko właściciela joba.
+
+### Zbieranie dowodów i zakończenie
+
+Porównaj stan przed i po jednej kontrolowanej zmianie. Jeśli błąd znika po odświeżeniu cache, nie oznacza to automatycznie, że znaleziono pierwotną przyczynę. Zapisz konfigurację, wynik i ograniczenia testu. Unikaj restartów, masowego czyszczenia biletów i zmian SPN na produkcji bez uzgodnionego okna.
+
+### Pytanie kontrolne
+
+Czy KERBEROS na A i ANONYMOUS LOGON na B dowodzą braku KCD? Nie. To wskazówka dotycząca drugiego Hop; sprawdź mapowania, flagi biletu, ograniczenia użytkownika i rzeczywiście żądany SPN.
+
 ## Kolejność diagnostyki
 
 1. Zweryfikuj FQDN, port i certyfikat, bez wyłączania TLS.
