@@ -1,9 +1,9 @@
 [CmdletBinding()]
 param(
-    [string]$SqlA = 'SQLA.bank.local',
-    [string]$SqlB = 'SQLB.bank.local',
-    [int]$PortA = 1520,
-    [int]$PortB = 1530,
+    [string]$SqlA = 'SQLA.firma.pl',
+    [string]$SqlB = 'SQLB.firma.pl',
+    [int]$PortA = 1313,
+    [int]$PortB = 1313,
     [switch]$RequestTicketA
 )
 $ErrorActionPreference = 'Stop'
