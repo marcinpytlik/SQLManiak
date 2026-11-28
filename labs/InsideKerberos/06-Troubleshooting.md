@@ -81,88 +81,7 @@ DMV wymagają odpowiednich uprawnień; SQL 2022 wprowadza m.in. VIEW SERVER PERF
 
 ## FCI, Availability Groups i MultiSubnetFailover
 
-Dla FCI sprawdzaj SPN wirtualnej nazwy instancji, a dla grupy dostępności (Availability Group, AG) — SPN listenera. W poniższym dodatkowym scenariuszu obie repliki AG korzystają z konta `FIRMA\gMSA_SQLAG# Inside Kerberos #6 — Diagnostyka bez zgadywania
-
-ANONYMOUS LOGON nie jest diagnozą. Rozdziel problemy DNS/TCP/TLS, SPN, uwierzytelnienie pierwszego połączenia (Hop 1), delegację, mapowanie Linked Server i autoryzację docelową.
-
-```mermaid
-flowchart TD
- A[DNS / TCP / TLS] --> B{Hop 1 KERBEROS?}
- B -->|Nie| C[SPN / nazwa / konto / KDC]
- B -->|Tak| D{Tożsamość na B zgodna?}
- D -->|Nie| E[KCD / evidence ticket / mapowania]
- D -->|Tak| F[Uprawnienia SQL B i baza]
-```
-
-![Diagnostyka warstwa po warstwie](diagrams/06-diagnostics.svg)
-
-## Incydent: pierwszy Hop działa, drugi nie
-
-Nie zaczynaj od modyfikacji delegacji. Zapisz czas, nazwę klienta, docelową nazwę połączenia, port, tożsamość i dokładny komunikat. Ustal, czy błąd występuje na A czy B. Błąd transportu nie jest błędem Kerberosa, a 18456 nie musi oznaczać problemu SPN.
-
-### Macierz dowodów
-
-| Test | Co potwierdza | Czego nie potwierdza |
-|---|---|---|
-| Test-NetConnection | Dostępność TCP | TLS, Kerberos, uprawnienia |
-| setspn -Q | Rejestrację SPN | Dostępność klucza na usłudze |
-| klist get | Wydanie biletu | Akceptację przez SQL |
-| auth_scheme na A | Protokół pierwszej sesji | Delegację na B |
-| ORIGINAL_LOGIN na B | Tożsamość zdalnej sesji | Samodzielnie nie potwierdza metody uwierzytelniania |
-
-Test dostępności B wykonany na kliencie nie zastępuje testu z hosta A. W przypadku FCI sprawdzaj rzeczywisty aktywny węzeł oraz nazwę wirtualną. Przy SSIS ustal tożsamość procesu wykonawczego, nie tylko właściciela joba.
-
-### Zbieranie dowodów i zakończenie
-
-Porównaj stan przed i po jednej kontrolowanej zmianie. Jeśli błąd znika po odświeżeniu cache, nie oznacza to automatycznie, że znaleziono pierwotną przyczynę. Zapisz konfigurację, wynik i ograniczenia testu. Unikaj restartów, masowego czyszczenia biletów i zmian SPN na produkcji bez uzgodnionego okna.
-
-### Pytanie kontrolne
-
-Czy KERBEROS na A i ANONYMOUS LOGON na B dowodzą braku KCD? Nie. To wskazówka dotycząca drugiego połączenia (Hop 2); sprawdź mapowania, flagi biletu, ograniczenia użytkownika i rzeczywiście żądany SPN.
-
-## Kolejność diagnostyki
-
-1. Zweryfikuj FQDN, port i certyfikat, bez wyłączania TLS.
-2. Zweryfikuj właściciela SPN i duplikaty. Dla FCI używaj VNN. MultiSubnetFailover dotyczy łączności/failover, nie ustanawia delegacji.
-3. Sprawdź auth_scheme z rzeczywiście zdalnej stacji.
-4. Sprawdź mapowania Linked Server i konto usługi źródłowej.
-5. Sprawdź dozwolony SPN, forwardable i ograniczenia użytkownika; sprawdź logi KDC.
-6. Sprawdź login i prawa na B.
-
-```powershell
-Resolve-DnsName SQLA.firma.pl
-Resolve-DnsName SQLB.firma.pl
-Test-NetConnection SQLA.firma.pl -Port 1313
-Test-NetConnection SQLB.firma.pl -Port 1313
-setspn -Q MSSQLSvc/SQLA.firma.pl:1313
-setspn -Q MSSQLSvc/SQLB.firma.pl:1313
-klist
-```
-
-Na A (administrator):
-
-```sql
-SELECT servicename, service_account FROM sys.dm_server_services;
-SELECT name, provider, data_source, is_data_access_enabled
-FROM sys.servers WHERE is_linked=1;
-SELECT s.name, l.local_principal_id, l.uses_self_credential, l.remote_name
-FROM sys.linked_logins l JOIN sys.servers s ON s.server_id=l.server_id;
-SELECT auth_scheme, net_transport, COUNT_BIG(*) AS Connections
-FROM sys.dm_exec_connections GROUP BY auth_scheme, net_transport;
-```
-
-DMV wymagają odpowiednich uprawnień; SQL 2022 wprowadza m.in. VIEW SERVER PERFORMANCE STATE dla sys.dm_exec_connections i VIEW SERVER SECURITY STATE dla sys.dm_server_services. Nie udostępniaj raportów z nazwami i topologią produkcji publicznie.
-
-| Objaw | Hipoteza i następny krok |
-|---|---|
-| NTLM na A | SPN, nazwa docelowa, cache, negocjacja |
-| Cannot generate SSPI context | DNS, SPN, konto i dostępność KDC |
-| KRB_AP_ERR_MODIFIED | Właściciel SPN, niezgodność kluczy, błędna nazwa |
-| ANONYMOUS LOGON na B | Delegacja lub mapowanie; sprawdź rzeczywisty kontekst |
-| 18456 z nazwą użytkownika | Sprawdź numer stanu (State) i opis błędu w dzienniku błędów SQL Servera (Error Log) oraz efektywne uprawnienia |
-| Błąd certyfikatu | TLS i zaufanie, nie naprawiaj przez zmianę SPN |
-
-. Nie zastępuje on podstawowego laboratorium A/B.
+Dla FCI sprawdzaj SPN wirtualnej nazwy instancji, a dla grupy dostępności (Availability Group, AG) — SPN listenera. W poniższym dodatkowym scenariuszu obie repliki AG korzystają z konta `FIRMA\gMSA_SQLAG$`. Nie zastępuje on podstawowego laboratorium A/B.
 
 ```powershell
 Resolve-DnsName AGLISTENER.firma.pl -Type A
@@ -179,7 +98,10 @@ Oczekiwany właściciel SPN to wspólne konto usługi SQL replik, nie obiekt lis
 Na węźle klastra, z odpowiednimi uprawnieniami i modułem FailoverClusters, sprawdź ustawienia właściwego zasobu nazwy sieciowej (podstaw jego rzeczywistą nazwę):
 
 ```powershell
-Get-ClusterResource | Where-Object ResourceType -eq 'Network Name'
+Get-ClusterResource | Where-Object ResourceType -eq 'Network Name' |
+    Select-Object Name, OwnerGroup, State
+# Przykładowa nazwa: AG_NazwaGrupy_NazwaListenera (np. AG_Sales_AGLISTENER).
+# Format może się różnić; skopiuj rzeczywistą wartość Name z powyższej listy.
 Get-ClusterResource -Name '<nazwa zasobu listenera>' |
     Get-ClusterParameter |
     Where-Object Name -in 'RegisterAllProvidersIP','HostRecordTTL'
