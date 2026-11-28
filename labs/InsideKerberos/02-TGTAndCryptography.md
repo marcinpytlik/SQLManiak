@@ -25,6 +25,33 @@ Klasyczne AES Kerberos z RFC 3962 używa PBKDF2-HMAC-SHA1 i dodatkowego wyprowad
 
 Bilet zawiera tożsamość klienta, czas, klucz sesyjny i dane autoryzacyjne, takie jak PAC. Nazwa usługi i typ szyfrowania są również reprezentowane w zewnętrznej strukturze biletu. Klient nie odszyfrowuje zaszyfrowanej części TGT.
 
+
+![Dwa egzemplarze klucza sesyjnego](diagrams/02-keys.svg)
+
+## Koperta, której nie możesz otworzyć
+
+Wyobraź sobie, że KDC generuje klucz sesyjny S1. Umieszcza S1 w TGT wraz z danymi klienta i okresem ważności, a zaszyfrowaną część biletu zabezpiecza kluczem krbtgt. Drugą kopię S1 dostarcza w chronionej części AS-REP. Klient odzyskuje S1, lecz nie zna klucza krbtgt.
+
+| Pytanie | Odpowiedź |
+|---|---|
+| Czy klient odszyfruje TGT? | Nie, w normalnym scenariuszu nie posiada klucza krbtgt. |
+| Czy może użyć TGT? | Tak, wraz z S1 i świeżym uwierzytelniaczem. |
+| Czy sam bilet wystarczy? | Nie, potrzebny jest odpowiadający klucz sesyjny. |
+
+### Dwa rodzaje sekretów
+
+Klucz długoterminowy jest związany z principal i zmienia się np. przy zmianie hasła. Klucz sesyjny jest generowany na potrzeby konkretnego biletu. Nie należy utożsamiać klucza sesyjnego Kerberosa z kluczem sesji TLS. Oba mechanizmy rozwiązują różne problemy.
+
+W AD chronione klucze AES są przechowywane jako dane uzupełniających poświadczeń. W typowej wymianie AES klient uzyskuje parametry salt z KDC, zamiast zakładać, że można je zawsze zrekonstruować z aktualnej nazwy konta. Zmiana nazwy konta nie musi zmieniać istniejącego klucza.
+
+### Rotacja i cache
+
+KVNO pozwala rozróżniać wersje kluczy. Zmiana hasła użytkownika nie zmienia klucza krbtgt, dlatego istniejący TGT nie staje się automatycznie nieczytelny dla KDC. Polityka domenowa i stan konta nadal wpływają na możliwość dalszego użycia. Analogicznie rotacja hasła gMSA wymaga zgodności kluczy usługi i KDC.
+
+### Pytanie kontrolne
+
+Dlaczego klient nie może sam dopisać sobie grupy do TGT? Ponieważ nie posiada klucza chroniącego zaszyfrowaną część biletu, a zmiana naruszyłaby integralność.
+
 ## LAB: obserwacja bez eksportowania sekretów
 
 ```powershell
