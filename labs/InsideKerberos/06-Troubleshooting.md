@@ -1,6 +1,6 @@
 # Inside Kerberos #6 — Diagnostyka bez zgadywania
 
-ANONYMOUS LOGON nie jest diagnozą. Rozdziel problemy DNS/TCP/TLS, SPN, uwierzytelnienie pierwszego Hop, delegację, mapowanie Linked Server i autoryzację docelową.
+ANONYMOUS LOGON nie jest diagnozą. Rozdziel problemy DNS/TCP/TLS, SPN, uwierzytelnienie pierwszego połączenia (Hop 1), delegację, mapowanie Linked Server i autoryzację docelową.
 
 ```mermaid
 flowchart TD
@@ -35,7 +35,7 @@ Porównaj stan przed i po jednej kontrolowanej zmianie. Jeśli błąd znika po o
 
 ### Pytanie kontrolne
 
-Czy KERBEROS na A i ANONYMOUS LOGON na B dowodzą braku KCD? Nie. To wskazówka dotycząca drugiego Hop; sprawdź mapowania, flagi biletu, ograniczenia użytkownika i rzeczywiście żądany SPN.
+Czy KERBEROS na A i ANONYMOUS LOGON na B dowodzą braku KCD? Nie. To wskazówka dotycząca drugiego połączenia (Hop 2); sprawdź mapowania, flagi biletu, ograniczenia użytkownika i rzeczywiście żądany SPN.
 
 ## Kolejność diagnostyki
 
@@ -76,7 +76,7 @@ DMV wymagają odpowiednich uprawnień; SQL 2022 wprowadza m.in. VIEW SERVER PERF
 | Cannot generate SSPI context | DNS, SPN, konto i dostępność KDC |
 | KRB_AP_ERR_MODIFIED | Właściciel SPN, niezgodność kluczy, błędna nazwa |
 | ANONYMOUS LOGON na B | Delegacja lub mapowanie; sprawdź rzeczywisty kontekst |
-| 18456 z nazwą użytkownika | Sprawdź log SQL i stan błędu oraz efektywne prawa |
+| 18456 z nazwą użytkownika | Sprawdź numer stanu (State) i opis błędu w dzienniku błędów SQL Servera (Error Log) oraz efektywne uprawnienia |
 | Błąd certyfikatu | TLS i zaufanie, nie naprawiaj przez zmianę SPN |
 
 ## SSIS
@@ -85,6 +85,6 @@ Ustal, czy pakiet działa jako użytkownik interaktywny, konto SQL Agent, proxy 
 
 ## Dowody
 
-Na DC zdarzenia 4768, 4769, 4771 (przy odpowiednim audycie); na SQL error log i DMV; na kliencie klist. Koreluj po czasie i tożsamości, nie zakładaj jednego zdarzenia 4769 na każde zapytanie. Cache i pooling wpływają na liczbę żądań. Nie wykonuj klist purge w sesji usługowej produkcji.
+Na DC zdarzenia 4768, 4769, 4771 (przy odpowiednim audycie); na SQL Serverze — dziennik błędów (Error Log) i DMV; na kliencie klist. Koreluj po czasie i tożsamości, nie zakładaj jednego zdarzenia 4769 na każde zapytanie. Cache i pooling wpływają na liczbę żądań. Nie wykonuj klist purge w sesji usługowej produkcji.
 
 Źródła: [Cannot generate SSPI context](https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/connect/cannot-generate-sspi-context-error), [SPN SQL Server](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/register-a-service-principal-name-for-kerberos-connections).
