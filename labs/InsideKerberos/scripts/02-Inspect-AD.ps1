@@ -1,7 +1,7 @@
 # Run on RSAT host as an authorized lab administrator.
 [CmdletBinding()]
 param(
-    [string]$DomainController = 'DC01.bank.local',
+    [string]$DomainController = 'DC01.firma.pl',
     [string]$SourceAccount = 'gMSA_SQL01',
     [string]$TargetAccount = 'gMSA_SQL02',
     [string]$LabUser = 'KerberosLabUser'
