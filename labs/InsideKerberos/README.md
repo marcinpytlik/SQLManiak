@@ -44,3 +44,8 @@ Proponowane daty publikacji bloga: 5, 12, 19, 26 grudnia 2026 oraz 2 i 9 styczni
 ## Phase 3 — samodzielne laboratoria
 
 [Runbook laboratoryjny](LAB-RUNBOOK.md) opisuje kolejność wykonania, role, oczekiwane wyniki i rollback. Skrypty znajdują się w [scripts](scripts/). Nie uruchomiono ich jeszcze w rzeczywistej domenie.
+
+## Rozszerzenie serii
+
+- [07 — Application Identity](07-ApplicationIdentity.md): trzy modele uwierzytelniania aplikacji, pooling i audyt.
+- [Diagnostyka tożsamości aplikacji](scripts/12-Inspect-ApplicationIdentity.sql).
