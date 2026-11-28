@@ -19,6 +19,29 @@ sequenceDiagram
 
 KDC wystawia TGT zaszyfrowany kluczem krbtgt. Klucz sesyjny klient–TGS występuje w bilecie oraz w osobnej części odpowiedzi dostępnej klientowi. Windows ustanawia token i sprawdza lokalne prawa logowania. Sam bilet nie gwarantuje prawa logowania interaktywnego.
 
+
+![Od hasła do TGT](diagrams/01-logon.svg)
+
+## Zajrzyjmy pod maskę logowania
+
+Rozróżnij trzy momenty: podanie poświadczeń, uwierzytelnienie domenowe oraz utworzenie lokalnej sesji Windows. To nie jest jedna operacja. Credential Provider zbiera dane, lecz to pakiet uwierzytelniania w LSA realizuje protokół. Przy klasycznym logowaniu online Kerberos potrzebuje nazwy principal, właściwego realm i osiągalnego KDC.
+
+### Skąd kontroler zna sekret?
+
+Kiedy ustawiono hasło użytkownika, AD utworzyło jego długoterminowe klucze. Dziś klient odtwarza odpowiadający klucz z wpisanego hasła. KDC nie musi porównywać dwóch jawnych haseł. Weryfikuje kryptograficzny dowód posiadania klucza. Zaszyfrowany timestamp jest takim dowodem w klasycznym scenariuszu PA-ENC-TIMESTAMP; nie jest jedyną możliwą metodą pre-authentication.
+
+Jeżeli klient nie zna jeszcze parametrów, KDC może zwrócić PREAUTH_REQUIRED. To element negocjacji, nie dowód błędnego hasła. PREAUTH_FAILED to inny wynik. Odróżnij też problem czasu od problemu sekretu.
+
+### Co pojawia się na stacji?
+
+TGT jest przeznaczony dla TGS, a nie dla lokalnego Windows ani SQL Servera. Klient otrzymuje osobno klucz sesyjny klient–TGS. TGT i klucz są związane z sesją logowania. Token dostępu Windows zawiera informacje potrzebne do lokalnej autoryzacji; nie jest kopią biletu.
+
+Przykład: użytkownik może zostać uwierzytelniony przez domenę, lecz nie mieć prawa logowania interaktywnego na konkretnym serwerze. Tak samo w dalszych odcinkach SQL może odmówić dostępu mimo poprawnego Kerberosa.
+
+### Pytanie kontrolne
+
+Czy brak nowego zdarzenia 4768 oznacza, że użytkownik nie ma TGT? Nie: bilet mógł istnieć wcześniej, zostać wystawiony przez inny DC albo audyt nie obejmuje zdarzenia. Weryfikuj cache i zakres czasowy.
+
 ## LAB
 
 Na stacji domenowej, w zwykłej sesji testowej:
