@@ -55,3 +55,5 @@ Proponowane daty publikacji bloga: 5, 12, 19, 26 grudnia 2026 oraz 2 i 9 styczni
 
 - [09 — Beyond Kerberos](09-BeyondKerberos.md): NTLM, Entra ID i tokeny.
 - [Diagnostyka klienta](scripts/15-Inspect-Authentication.ps1) i [sesji SQL](scripts/16-Inspect-Authentication.sql).
+
+- [10 — Authentication Lab](10-AuthenticationLab.md): [ASP.NET Core 10 lab](AuthenticationLab/README.md).
