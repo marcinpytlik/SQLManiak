@@ -1,0 +1,42 @@
+# Inside Kerberos — zrozumieć, a nie tylko skonfigurować
+
+Seria dla DBA SQL Server, od logowania domenowego po delegację. Wszystkie przykłady są laboratoryjne; nie używaj kont uprzywilejowanych ani rzeczywistych danych produkcyjnych.
+
+## Środowisko
+
+- BANK.LOCAL: fikcyjna domena AD DS, DC01 z DNS i KDC.
+- DEWELOPER: Windows 11, SSMS, zwykłe konto BANK\KerberosLabUser.
+- SQLA.bank.local:1520 oraz SQLB.bank.local:1530: SQL Server 2022 na osobnych hostach, statyczne porty TCP, oddzielne konta gMSA_SQL01$ i gMSA_SQL02$.
+- RSAT Active Directory na stacji administracyjnej. Zaufane certyfikaty TLS dla SQL. Zsynchronizowany czas, DNS domenowy, dostęp do KDC i portów SQL.
+- FCI jest rozszerzeniem: zastąp nazwy hostów nazwami wirtualnymi instancji, nie nazwami węzłów.
+- Utworzenie domeny, gMSA i instalacja SQL są wymaganiami wstępnymi, nie automatyzujemy ich tutaj.
+
+```mermaid
+flowchart LR
+ C[DEWELOPER / SSMS] --> A[SQL A :1520]
+ A --> B[SQL B :1530]
+ C <--> K[DC01 / KDC]
+ A <--> K
+```
+
+## Odcinki
+
+1. [Logowanie domenowe](01-DomainLogon.md)
+2. [TGT i kryptografia](02-TGTAndCryptography.md)
+3. [Uwierzytelnianie SQL Server](03-SQLServerAuthentication.md)
+4. [Autoryzacja SQL Server](04-SQLServerAuthorization.md)
+5. [Double Hop i KCD](05-DoubleHop.md)
+6. [Diagnostyka](06-Troubleshooting.md)
+
+## Zasady testów
+
+Używaj odizolowanego labu, nie konta Domain Admin. Zapisuj stan SPN, delegacji, mapowań i uprawnień przed zmianami. Nie eksportuj biletów, haseł ani kluczy. Wyniki w tekstach są oczekiwaniami, nie pomiarami wykonanymi w działającej domenie. Skrypty wymagają weryfikacji w labie.
+
+## Referencje
+
+- [RFC 4120](https://www.rfc-editor.org/rfc/rfc4120)
+- [RFC 3962](https://www.rfc-editor.org/rfc/rfc3962)
+- [MS-SFU](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sfu/)
+- [Kerberos authentication overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview)
+
+Proponowane daty publikacji bloga: 5, 12, 19, 26 grudnia 2026 oraz 2 i 9 stycznia 2027, godz. 08:00 CET. Ten katalog zawiera polskie wersje robocze; publikacja Hugo i tłumaczenia EN/DE nie są częścią tego commitu.
