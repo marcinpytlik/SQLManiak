@@ -40,3 +40,7 @@ Używaj odizolowanego labu, nie konta Domain Admin. Zapisuj stan SPN, delegacji,
 - [Kerberos authentication overview](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview)
 
 Proponowane daty publikacji bloga: 5, 12, 19, 26 grudnia 2026 oraz 2 i 9 stycznia 2027, godz. 08:00 CET. Ten katalog zawiera polskie wersje robocze; publikacja Hugo i tłumaczenia EN/DE nie są częścią tego commitu.
+
+## Phase 3 — samodzielne laboratoria
+
+[Runbook laboratoryjny](LAB-RUNBOOK.md) opisuje kolejność wykonania, role, oczekiwane wyniki i rollback. Skrypty znajdują się w [scripts](scripts/). Nie uruchomiono ich jeszcze w rzeczywistej domenie.
