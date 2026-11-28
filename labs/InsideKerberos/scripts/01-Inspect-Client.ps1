@@ -1,11 +1,11 @@
 # Read-only diagnostics; run as the lab user on DEVELOPER.
 [CmdletBinding()]
 param(
-    [string]$Domain = 'bank.local',
-    [string]$SqlA = 'SQLA.bank.local',
-    [string]$SqlB = 'SQLB.bank.local',
-    [int]$PortA = 1520,
-    [int]$PortB = 1530
+    [string]$Domain = 'firma.pl',
+    [string]$SqlA = 'SQLA.firma.pl',
+    [string]$SqlB = 'SQLB.firma.pl',
+    [int]$PortA = 1313,
+    [int]$PortB = 1313
 )
 $ErrorActionPreference = 'Stop'
 whoami /user
