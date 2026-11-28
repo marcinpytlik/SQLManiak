@@ -21,6 +21,33 @@ Klasyczny KCD z Kerberos only wymaga odpowiedniego forwardable evidence ticket i
 
 Unconstrained delegation może udostępniać przekazany TGT użytkownika i jest znacznie bardziej ryzykowna. RBCD przenosi decyzję zaufania na konto zasobu docelowego (msDS-AllowedToActOnBehalfOfOtherIdentity); nie jest identyczna z klasycznym KCD. Protocol transition używa S4U2Self oraz S4U2Proxy i nie jest potrzebna w omawianym pierwszym Hop Kerberos.
 
+
+![KCD: nowy bilet w imieniu użytkownika](diagrams/05-double-hop.svg)
+
+## Dlaczego pierwszy Hop nie wystarcza?
+
+Na A istnieje kontekst użytkownika oraz bilet do A. Nie oznacza to, że usługa ma poświadczenia pozwalające występować jako użytkownik wobec dowolnego zasobu. Bilet A jest przeznaczony dla A. W klasycznym KCD usługa korzysta z własnego TGT i przedstawia bilet dowodowy (evidence ticket), aby uzyskać nowy bilet do B.
+
+KDC weryfikuje tożsamość A, bilet dowodowy, jego flagi oraz politykę delegacji. Jeśli żądanie zostanie zaakceptowane, tożsamością klienta w nowym bilecie jest KerberosLabUser, a odbiorcą B. A otrzymuje klucz sesyjny potrzebny do AP-REQ. B nadal samodzielnie sprawdza loginy i uprawnienia.
+
+### Trzy modele zaufania
+
+| Model | Gdzie zapisano zaufanie | Charakterystyka |
+|---|---|---|
+| Unconstrained | Konto A | Przekazany TGT, szeroki zakres, duże ryzyko |
+| Klasyczny KCD | Konto A | Lista SPN dozwolonych usług |
+| RBCD | Konto B | Zaufanie zasobu do principal A |
+
+RBCD nie oznacza ograniczenia do jednej tabeli ani koniecznie do pojedynczego SPN na danym principal. W każdym modelu należy minimalizować zakres kont usługowych i uprawnień. Dla klasycznego KCD Kerberos only nie potrzebujemy protocol transition, gdy pierwszy Hop dostarcza odpowiedni bilet Kerberos.
+
+### Co zmienia mapowanie Linked Server?
+
+Current security context próbuje zachować bieżącą tożsamość. Jawne mapowanie na inny login oznacza inny model bezpieczeństwa i nie dowodzi delegacji. Konto usługi A może także łączyć się jako ono samo w odpowiednio zaprojektowanym procesie; to nie jest delegowanie użytkownika.
+
+### Pytanie kontrolne
+
+Czy SQL A przekazuje TGT użytkownika w klasycznym KCD? Nie. W omawianej wymianie S4U2Proxy używa własnego TGT i biletu dowodowego. Nie myl tego z unconstrained delegation.
+
 ## LAB
 
 Na obu serwerach zapewnij login grupy z odcinka 4, na B także bazę i tabelę Probe. Na A zainstaluj wspierany provider MSOLEDBSQL, skonfiguruj poprawne certyfikaty TLS. W SSMS utwórz dedykowany Linked Server KERBEROS_LAB_B wskazujący SQLB.bank.local,1530; Security: current security context, bez dodatkowych mapowań. Włącz Data Access. Nie używaj istniejącego produkcyjnego Linked Servera.
