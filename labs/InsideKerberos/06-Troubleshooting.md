@@ -47,12 +47,12 @@ Czy KERBEROS na A i ANONYMOUS LOGON na B dowodzą braku KCD? Nie. To wskazówka 
 6. Sprawdź login i prawa na B.
 
 ```powershell
-Resolve-DnsName SQLA.bank.local
-Resolve-DnsName SQLB.bank.local
-Test-NetConnection SQLA.bank.local -Port 1520
-Test-NetConnection SQLB.bank.local -Port 1530
-setspn -Q MSSQLSvc/SQLA.bank.local:1520
-setspn -Q MSSQLSvc/SQLB.bank.local:1530
+Resolve-DnsName SQLA.firma.pl
+Resolve-DnsName SQLB.firma.pl
+Test-NetConnection SQLA.firma.pl -Port 1313
+Test-NetConnection SQLB.firma.pl -Port 1313
+setspn -Q MSSQLSvc/SQLA.firma.pl:1313
+setspn -Q MSSQLSvc/SQLB.firma.pl:1313
 klist
 ```
 
