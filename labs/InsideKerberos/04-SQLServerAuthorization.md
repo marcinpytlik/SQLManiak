@@ -1,0 +1,54 @@
+# Inside Kerberos #4 — Kim jesteś a co Ci wolno
+
+KDC może wystawić bilet nawet osobie bez loginu SQL. Po zaakceptowaniu biletu Windows udostępnia kontekst bezpieczeństwa z SID użytkownika i grupami (m.in. na podstawie PAC). SQL Server ustala własny token logowania i sprawdza dostęp do instancji, następnie bazy i obiektów.
+
+```mermaid
+flowchart TD
+ A[Kerberos / SSPI] --> B[Windows security context]
+ B --> C[SQL: loginy i grupy]
+ C --> D{Efektywny CONNECT SQL?}
+ D -->|Nie| E[Login failed]
+ D -->|Tak| F[Mapowanie do bazy i CONNECT]
+ F --> G[Uprawnienia do obiektu]
+```
+
+## LAB: konto zwykłe, dostęp przez grupę
+
+W odizolowanej domenie utwórz grupę BANK\KerberosLabReaders i dodaj do niej KerberosLabUser. Odśwież sesję logowania użytkownika, aby członkostwo było widoczne. Na SQL A administrator tworzy wyłącznie dedykowane obiekty (zakładamy, że jeszcze nie istnieją):
+
+```sql
+CREATE LOGIN [BANK\KerberosLabReaders] FROM WINDOWS;
+GO
+CREATE DATABASE KerberosLab;
+GO
+USE KerberosLab;
+CREATE USER [BANK\KerberosLabReaders] FOR LOGIN [BANK\KerberosLabReaders];
+CREATE TABLE dbo.Probe(Id int PRIMARY KEY);
+INSERT dbo.Probe VALUES (1);
+GRANT SELECT ON dbo.Probe TO [BANK\KerberosLabReaders];
+GO
+```
+
+Zaloguj się jako KerberosLabUser, wybierając KerberosLab:
+
+```sql
+SELECT ORIGINAL_LOGIN(), SUSER_SNAME(), USER_NAME();
+SELECT name,type,usage,sid FROM sys.login_token;
+SELECT name,type,usage,sid FROM sys.user_token;
+SELECT HAS_PERMS_BY_NAME(NULL,NULL,'CONNECT SQL') AS CanConnect;
+SELECT * FROM dbo.Probe;
+```
+
+Oczekuj odczytu jednego wiersza, bez indywidualnego loginu użytkownika. Próba INSERT powinna zostać odrzucona, jeśli użytkownik nie ma innych praw. Administrator może wykonać xp_logininfo z opcją all, aby sprawdzić ścieżki dostępu; wynik zależy od dostępności AD i obsługiwanych typów grup.
+
+Test negatywny: użyj innego zwykłego użytkownika bez loginu i grup dających dostęp; oczekuj 18456, mimo możliwości pobrania biletu. Nie zmieniaj praw istniejących kont.
+
+Sprzątanie po zakończeniu całej serii: administrator usuwa wyłącznie utworzoną bazę i dedykowany login, po zamknięciu sesji; nie używaj tych nazw, jeśli już istnieją.
+
+## Wniosek
+
+SID i efektywne prawa są ważniejsze niż sama nazwa. DENY, role i kontekst wykonania mogą zmieniać wynik. KCD nie daje SELECT.
+
+Dalej: [Double Hop](05-DoubleHop.md).
+
+Źródło: [Database Engine permissions](https://learn.microsoft.com/en-us/sql/relational-databases/security/permissions-database-engine).
