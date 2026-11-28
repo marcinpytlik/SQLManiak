@@ -50,7 +50,7 @@ Czy SQL A przekazuje TGT użytkownika w klasycznym KCD? Nie. W omawianej wymiani
 
 ## LAB
 
-Na obu serwerach zapewnij login grupy z odcinka 4, na B także bazę i tabelę Probe. Na A zainstaluj wspierany provider MSOLEDBSQL, skonfiguruj poprawne certyfikaty TLS. W SSMS utwórz dedykowany Linked Server KERBEROS_LAB_B wskazujący SQLB.bank.local,1530; Security: current security context, bez dodatkowych mapowań. Włącz Data Access. Nie używaj istniejącego produkcyjnego Linked Servera.
+Na obu serwerach zapewnij login grupy z odcinka 4, na B także bazę i tabelę Probe. Na A zainstaluj wspierany provider MSOLEDBSQL, skonfiguruj poprawne certyfikaty TLS. W SSMS utwórz dedykowany Linked Server KERBEROS_LAB_B wskazujący SQLB.firma.pl,1313; Security: current security context, bez dodatkowych mapowań. Włącz Data Access. Nie używaj istniejącego produkcyjnego Linked Servera.
 
 Z DEWELOPER połącz się z A i wykonaj:
 
@@ -72,24 +72,24 @@ Administrator AD w dedykowanym labie sprawdza stan:
 ```powershell
 Get-ADServiceAccount gMSA_SQL01 -Properties msDS-AllowedToDelegateTo,TrustedForDelegation,TrustedToAuthForDelegation
 Get-ADUser KerberosLabUser -Properties AccountNotDelegated
-setspn -Q MSSQLSvc/SQLB.bank.local:1530
+setspn -Q MSSQLSvc/SQLB.firma.pl:1313
 ```
 
 Po potwierdzeniu, że konto źródłowe nie korzysta z unconstrained delegation ani protocol transition, dodaj tylko brakującą wartość (nie zastępuj listy):
 
 ```powershell
 Set-ADServiceAccount gMSA_SQL01 -Add @{
-    'msDS-AllowedToDelegateTo'='MSSQLSvc/SQLB.bank.local:1530'
+    'msDS-AllowedToDelegateTo'='MSSQLSvc/SQLB.firma.pl:1313'
 }
 ```
 
-Zapisz, czy wartość istniała wcześniej. Po replikacji AD i odświeżeniu kontekstów/biletów w labie powtórz test z nowej sesji SSMS. Oczekuj BANK\KerberosLabUser na B i odczytu Probe. DMV na B może wymagać dodatkowych praw diagnostycznych; nie nadawaj ich użytkownikowi tylko dla tego testu. Administrator może potwierdzić auth_scheme w osobnej sesji podczas wykonywania testu.
+Zapisz, czy wartość istniała wcześniej. Po replikacji AD i odświeżeniu kontekstów/biletów w labie powtórz test z nowej sesji SSMS. Oczekuj FIRMA\KerberosLabUser na B i odczytu Probe. DMV na B może wymagać dodatkowych praw diagnostycznych; nie nadawaj ich użytkownikowi tylko dla tego testu. Administrator może potwierdzić auth_scheme w osobnej sesji podczas wykonywania testu.
 
 Rollback: usuń dodaną przez siebie wartość (tylko jeśli wcześniej nie istniała):
 
 ```powershell
 Set-ADServiceAccount gMSA_SQL01 -Remove @{
-    'msDS-AllowedToDelegateTo'='MSSQLSvc/SQLB.bank.local:1530'
+    'msDS-AllowedToDelegateTo'='MSSQLSvc/SQLB.firma.pl:1313'
 }
 ```
 
