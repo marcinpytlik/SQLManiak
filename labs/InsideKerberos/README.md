@@ -49,3 +49,6 @@ Proponowane daty publikacji bloga: 5, 12, 19, 26 grudnia 2026 oraz 2 i 9 styczni
 
 - [07 — Application Identity](07-ApplicationIdentity.md): trzy modele uwierzytelniania aplikacji, pooling i audyt.
 - [Diagnostyka tożsamości aplikacji](scripts/12-Inspect-ApplicationIdentity.sql).
+
+- [08 — Impersonation and Delegation](08-ImpersonationAndDelegation.md): Protocol Transition, S4U i RBCD.
+- [Diagnostyka delegacji AD](scripts/13-Inspect-Delegation.ps1) i [sesji SQL](scripts/14-Inspect-DelegatedSession.sql).
