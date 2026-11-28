@@ -1,4 +1,4 @@
-# Inside Kerberos #4 — Kim jesteś a co Ci wolno
+# Inside Kerberos #4 — Kim jesteś, a co Ci wolno
 
 KDC może wystawić bilet nawet osobie bez loginu SQL. Po zaakceptowaniu biletu Windows udostępnia kontekst bezpieczeństwa z SID użytkownika i grupami (m.in. na podstawie PAC). SQL Server ustala własny token logowania i sprawdza dostęp do instancji, następnie bazy i obiektów.
 
@@ -30,7 +30,7 @@ KerberosLabUser należy do KerberosLabReaders. Na instancji istnieje login grupo
 | sys.user_token | Kontekst bazy |
 | HAS_PERMS_BY_NAME | Efektywne uprawnienia |
 
-DENY może ograniczyć prawa uzyskane przez inne grupy, z wyjątkami wynikającymi z modelu uprawnień SQL (np. sysadmin). Nie używaj konta sysadmin do testowania zwykłych odmów. Błąd 18456 nie przesądza samodzielnie o przyczynie: sprawdź stan w error log.
+DENY może ograniczyć prawa uzyskane przez inne grupy, z wyjątkami wynikającymi z modelu uprawnień SQL (np. sysadmin). Nie używaj konta sysadmin do testowania zwykłych odmów. Sam błąd 18456 nie pozwala jednoznacznie ustalić przyczyny. Sprawdź numer stanu (State) oraz opis błędu w dzienniku błędów SQL Servera (Error Log).
 
 ### Pytanie kontrolne
 
@@ -71,7 +71,7 @@ Sprzątanie po zakończeniu całej serii: administrator usuwa wyłącznie utworz
 
 ## Wniosek
 
-SID i efektywne prawa są ważniejsze niż sama nazwa. DENY, role i kontekst wykonania mogą zmieniać wynik. KCD nie daje SELECT.
+SID i efektywne prawa są ważniejsze niż sama nazwa. DENY, role i kontekst wykonania mogą zmieniać wynik. **KCD nie daje `SELECT`.** Ograniczona delegacja Kerberos (Kerberos Constrained Delegation, KCD), którą omówimy w odcinku 5, pozwala usłudze reprezentować użytkownika wobec określonych usług docelowych. Nie nadaje jednak uprawnień do danych — o nich nadal decyduje docelowy SQL Server.
 
 Dalej: [Double Hop](05-DoubleHop.md).
 
