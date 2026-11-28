@@ -1,6 +1,6 @@
 # Inside Kerberos #3 — Od Connect w SSMS do Service Ticket
 
-Użytkownik ma TGT. W SSMS wybiera Windows Authentication i tcp:SQLA.bank.local,1520. Sterownik i SSPI ustalają docelową tożsamość usługi, zwykle MSSQLSvc/SQLA.bank.local:1520. DNS rozwiązuje adres, SPN identyfikuje usługę. Jeżeli odpowiedni bilet jest już w cache, nie trzeba ponownie pytać KDC.
+Użytkownik ma TGT. W SSMS wybiera Windows Authentication i tcp:SQLA.firma.pl,1313. Sterownik i SSPI ustalają docelową tożsamość usługi, zwykle MSSQLSvc/SQLA.firma.pl:1313. DNS rozwiązuje adres, SPN identyfikuje usługę. Jeżeli odpowiedni bilet jest już w cache, nie trzeba ponownie pytać KDC.
 
 ```mermaid
 sequenceDiagram
@@ -40,11 +40,11 @@ Czy klist get potwierdza działanie SQL Servera? Nie. Potwierdza możliwość uz
 ## LAB
 
 ```powershell
-setspn -Q MSSQLSvc/SQLA.bank.local:1520
-setspn -Q MSSQLSvc/SQLB.bank.local:1530
-klist get MSSQLSvc/SQLA.bank.local:1520
+setspn -Q MSSQLSvc/SQLA.firma.pl:1313
+setspn -Q MSSQLSvc/SQLB.firma.pl:1313
+klist get MSSQLSvc/SQLA.firma.pl:1313
 klist
-Test-NetConnection SQLA.bank.local -Port 1520
+Test-NetConnection SQLA.firma.pl -Port 1313
 ```
 
 Na SQL A, ze zdalnego SSMS:
@@ -55,12 +55,12 @@ SELECT ORIGINAL_LOGIN() AS LoginName, auth_scheme, net_transport,
 FROM sys.dm_exec_connections WHERE session_id = @@SPID;
 ```
 
-Oczekuj KERBEROS, TCP i 1520. Odczyt DMV może wymagać odpowiedniego uprawnienia. Sam sukces klist get nie dowodzi, że SQL odszyfruje bilet ani że klient użył Kerberosa w połączeniu.
+Oczekuj KERBEROS, TCP i 1313. Odczyt DMV może wymagać odpowiedniego uprawnienia. Sam sukces klist get nie dowodzi, że SQL odszyfruje bilet ani że klient użył Kerberosa w połączeniu.
 
 Administrator może zarejestrować brakujący SPN po potwierdzeniu konta usługi i braku kolizji (wyłącznie lab):
 
 ```powershell
-setspn -S MSSQLSvc/SQLA.bank.local:1520 'BANK\gMSA_SQL01$'
+setspn -S MSSQLSvc/SQLA.firma.pl:1313 'FIRMA\gMSA_SQL01$'
 ```
 
 Nie przenoś istniejących SPN bez analizy właściciela. Dla FCI użyj VNN, portu instancji i właściwego konta usługi. Port 88 służy do Kerberosa; 135 nie jest wymaganym etapem standardowego połączenia TCP SQL.
