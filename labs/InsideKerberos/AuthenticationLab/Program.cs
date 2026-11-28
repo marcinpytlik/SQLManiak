@@ -28,7 +28,7 @@ app.Use(async (ctx, next) =>
         ctx.Response.StatusCode = 403;
         return;
     }
-    ctx.Response.Headers.CacheControl = "no-store";
+    ctx.Response.Headers["Cache-Control"] = "no-store";
     await next();
 });
 
@@ -73,7 +73,8 @@ var probe = app.MapGet("/probe/{mode}", async (string mode, bool? pooling, HttpC
             ConnectTimeout = 5,
             InitialCatalog = "KerberosAuthLab10"
         };
-        if (cs.IntegratedSecurity != (mode != "sql") ||
+        if (cs.TrustServerCertificate || cs.Encrypt == SqlConnectionEncryptOption.Optional ||
+            cs.IntegratedSecurity != (mode != "sql") ||
             cs.Authentication != SqlAuthenticationMethod.NotSpecified)
             return Results.BadRequest(new { error = "Authentication profile mismatch." });
         async Task<object> Execute()
