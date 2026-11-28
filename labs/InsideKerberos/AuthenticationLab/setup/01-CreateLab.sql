@@ -3,9 +3,8 @@ USE master;
 GO
 IF DB_ID(N'KerberosAuthLab10') IS NOT NULL
     THROW 51000, 'KerberosAuthLab10 already exists; stop.', 1;
-GO
 -- sqlcmd must use -b so an error in the guard stops subsequent batches.
-CREATE DATABASE KerberosAuthLab10;
+EXEC(N'CREATE DATABASE KerberosAuthLab10');
 GO
 USE KerberosAuthLab10;
 GO
