@@ -2,17 +2,17 @@
 [CmdletBinding(SupportsShouldProcess=$true,ConfirmImpact='High')]
 param(
     [ValidateSet('Inspect','Apply','Rollback')][string]$Mode = 'Inspect',
-    [string]$DomainController = 'DC01.bank.local',
+    [string]$DomainController = 'DC01.firma.pl',
     [string]$SourceAccount = 'gMSA_SQL01',
     [string]$TargetAccount = 'gMSA_SQL02',
-    [string]$TargetSpn = 'MSSQLSvc/SQLB.bank.local:1530',
+    [string]$TargetSpn = 'MSSQLSvc/SQLB.firma.pl:1313',
     [string]$StatePath = (Join-Path $PWD 'inside-kerberos-kcd-state.json'),
     [switch]$LabOnly
 )
 $ErrorActionPreference='Stop'
 Import-Module ActiveDirectory
 $domain = Get-ADDomain -Server $DomainController
-if ($domain.DNSRoot -ne 'bank.local') { throw 'Only the documented lab domain is supported.' }
+if ($domain.DNSRoot -ne 'firma.pl') { throw 'Only the documented lab domain is supported.' }
 $props = @('msDS-AllowedToDelegateTo','TrustedForDelegation','TrustedToAuthForDelegation','ServicePrincipalName','PrincipalsAllowedToDelegateToAccount')
 $a = Get-ADServiceAccount $SourceAccount -Server $DomainController -Properties $props
 $b = Get-ADServiceAccount $TargetAccount -Server $DomainController -Properties $props
