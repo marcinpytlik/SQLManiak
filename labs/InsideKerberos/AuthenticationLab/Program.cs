@@ -22,6 +22,11 @@ if (domainMode)
 }
 app.Use(async (ctx, next) =>
 {
+    if (domainMode && !ctx.Request.IsHttps)
+    {
+        ctx.Response.StatusCode = 403;
+        return;
+    }
     if (!domainMode && (ctx.Connection.RemoteIpAddress is not { } address ||
         !System.Net.IPAddress.IsLoopback(address)))
     {
