@@ -4,17 +4,17 @@ Seria dla DBA SQL Server, od logowania domenowego po delegację. Wszystkie przyk
 
 ## Środowisko
 
-- BANK.LOCAL: fikcyjna domena AD DS, DC01 z DNS i KDC.
-- DEWELOPER: Windows 11, SSMS, zwykłe konto BANK\KerberosLabUser.
-- SQLA.bank.local:1520 oraz SQLB.bank.local:1530: SQL Server 2022 na osobnych hostach, statyczne porty TCP, oddzielne konta gMSA_SQL01$ i gMSA_SQL02$.
+- FIRMA.PL: fikcyjna domena AD DS, DC01 z DNS i KDC.
+- DEWELOPER: Windows 11, SSMS, zwykłe konto FIRMA\KerberosLabUser.
+- SQLA.firma.pl:1313 oraz SQLB.firma.pl:1313: SQL Server 2022 na osobnych hostach, statyczne porty TCP, oddzielne konta gMSA_SQL01$ i gMSA_SQL02$.
 - RSAT Active Directory na stacji administracyjnej. Zaufane certyfikaty TLS dla SQL. Zsynchronizowany czas, DNS domenowy, dostęp do KDC i portów SQL.
 - FCI jest rozszerzeniem: zastąp nazwy hostów nazwami wirtualnymi instancji, nie nazwami węzłów.
 - Utworzenie domeny, gMSA i instalacja SQL są wymaganiami wstępnymi, nie automatyzujemy ich tutaj.
 
 ```mermaid
 flowchart LR
- C[DEWELOPER / SSMS] --> A[SQL A :1520]
- A --> B[SQL B :1530]
+ C[DEWELOPER / SSMS] --> A[SQL A :1313]
+ A --> B[SQL B :1313]
  C <--> K[DC01 / KDC]
  A <--> K
 ```
