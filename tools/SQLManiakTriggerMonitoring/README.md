@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03 i 04.1–04.2 PASS (LAB); Phase 04.3 — transakcyjny zapis bloku, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03 i 04.1–04.3 PASS (LAB); Phase 04.4 — idempotencja i replay, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -52,3 +52,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 04.3
 [Transakcyjny zapis bloku](docs/testing/PHASE-04.3-BLOCK-WRITER.md). Migracja 0007, tylko strumienie syntetyczne. Instalator domyślnie do wersji 7.
+
+## Phase 04.4
+[Idempotencja i replay](docs/testing/PHASE-04.4-REPLAY.md). Migracja 0008; instalator domyślnie do wersji 8; nadal tylko strumienie syntetyczne.

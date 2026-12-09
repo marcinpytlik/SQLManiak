@@ -28,3 +28,5 @@ Phase 03.5: [model alertów i health](../testing/PHASE-03.5-ALERT-REPOSITORY.md)
 Phase 04.2: XeStream(SourceId,StreamGeneration) composite PK, session/path, creation/closure metadata, one active per source; trusted FK from XeImportedBlock. RegisterXeStream and ResolveXeCursor expose registration and read-only cursor resolution. See [contract](../testing/PHASE-04.2-CHECKPOINT.md). No automatic rotation or checkpoint advance.
 
 Phase 04.3: ImportXeBlock owns transaction and source applock, compares expected cursor, stores block/raw/checkpoint atomically. Synthetic-only guard; see [writer contract](../testing/PHASE-04.3-BLOCK-WRITER.md). No new tables.
+
+Phase 04.4: ImportXeBlock checks exact multiset for existing location before CAS; no persistent writes on replay. CurrentCheckpointBlockId is separate from replayed block ID. [Replay contract](../testing/PHASE-04.4-REPLAY.md).
