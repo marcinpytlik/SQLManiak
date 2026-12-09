@@ -27,9 +27,11 @@ INSERT monitoring.AlertHistory(SourceId,TriggerId,GenerationId,IncidentId,AlertT
 VALUES(@s,@t,@g,@i,'CONTINUITY_UNCERTAIN',N'Synthetic concurrency test',N'No real mail');
 SET @a=SCOPE_IDENTITY();
 INSERT monitoring.AlertOutbox(AlertId) VALUES(@a);
+-- Publish readiness only after successful acquisition/write.
+INSERT tempdb.dbo.Phase036BSignal(SignalName) VALUES('READY');
 RAISERROR('A_WRITE_READY',0,1) WITH NOWAIT;
-DECLARE @deadline datetime2(7)=DATEADD(second,45,SYSUTCDATETIME());
-WHILE NOT EXISTS(SELECT 1 FROM tempdb.dbo.Phase036BSignal WITH (READUNCOMMITTED) WHERE SignalName='RELEASE')
+DECLARE @deadline datetime2(7)=DATEADD(second,120,SYSUTCDATETIME());
+WHILE NOT EXISTS(SELECT 1 FROM tempdb.dbo.Phase036BRelease WITH (READUNCOMMITTED) WHERE SignalName='RELEASE')
 BEGIN
  IF SYSUTCDATETIME()>@deadline THROW 51803,'Observer did not release writer A.',1;
  WAITFOR DELAY '00:00:00.200';

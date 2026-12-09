@@ -42,17 +42,18 @@ try {
   if($outA -notmatch 'A_COMMIT PASS' -or $outB -notmatch $expectedB){throw 'Expected worker outcome missing.'}
  }
  function Invoke-Race([string]$PathA,[string]$PathB,[string]$ExpectedB,[switch]$Migration){
-  Invoke-Query "DELETE FROM tempdb.dbo.Phase036BSignal;" | Out-Null
+  Invoke-Query "DELETE FROM tempdb.dbo.Phase036BSignal; DELETE FROM tempdb.dbo.Phase036BRelease;" | Out-Null
   $a=Start-SqlJob $PathA
   $jobs.Add($a)
   $ready=$false
-  for($k=0;$k -lt 30;$k++){
+  for($k=0;$k -lt 60;$k++){
    if($a.State -in 'Failed','Completed','Stopped'){Receive-Job $a;throw 'Writer A exited before barrier.'}
-   $n=@(Invoke-Query "SELECT COUNT(*) FROM sys.dm_exec_sessions s JOIN sys.dm_exec_requests r ON r.session_id=s.session_id WHERE SUBSTRING(s.context_info,1,1)=0xA1 AND r.wait_type='WAITFOR' AND s.open_transaction_count>0;")
+   $n=@(Invoke-Query "SELECT COUNT(*) FROM tempdb.dbo.Phase036BSignal WITH (READUNCOMMITTED) WHERE SignalName='READY';")
    if($n.Count -eq 1 -and $n[0] -eq '1'){$ready=$true;break}
    Start-Sleep -Milliseconds 250
   }
-  if(-not $ready){throw 'Writer A did not reach transaction barrier.'}
+  if(-not $ready){Receive-Job $a -Keep -ErrorAction Continue; Invoke-Query "SELECT CONCAT(s.session_id,'|',CONVERT(varchar(260),s.context_info,1),'|',s.open_transaction_count,'|',COALESCE(r.wait_type,''),'|',COALESCE(r.status,'')) FROM sys.dm_exec_sessions s LEFT JOIN sys.dm_exec_requests r ON r.session_id=s.session_id WHERE s.is_user_process=1;";throw 'Writer A did not publish READY.'}
+  'A_READY_OBSERVED PASS'
   $prefix=''
   if($Migration){$prefix="USE SQLManiakTriggerMonitoring; SET CONTEXT_INFO 0xB1;"+[Environment]::NewLine+'GO'}
   $b=Start-SqlJob $PathB $prefix
@@ -64,8 +65,8 @@ try {
    if($e.Count -eq 1){Write-Output "BLOCKING_EVIDENCE $($e[0])";$blocked=$true;break}
    Start-Sleep -Milliseconds 250
   }
-  if(-not $blocked){throw 'Actual A -> B blocking not observed.'}
-  Invoke-Query "INSERT tempdb.dbo.Phase036BSignal(SignalName) VALUES('RELEASE');" | Out-Null
+  if(-not $blocked){Receive-Job $a -Keep -ErrorAction Continue; Receive-Job $b -Keep -ErrorAction Continue; Invoke-Query "SELECT CONCAT(s.session_id,'|',CONVERT(varchar(260),s.context_info,1),'|',s.open_transaction_count,'|',COALESCE(r.wait_type,''),'|',COALESCE(r.blocking_session_id,0)) FROM sys.dm_exec_sessions s LEFT JOIN sys.dm_exec_requests r ON r.session_id=s.session_id WHERE s.is_user_process=1;";throw 'Actual A -> B blocking not observed.'}
+  Invoke-Query "INSERT tempdb.dbo.Phase036BRelease(SignalName) VALUES('RELEASE');" | Out-Null
   Wait-Workers $a $b $ExpectedB
  }
  "Isolated concurrency project: $project"
@@ -82,7 +83,7 @@ try {
  foreach($p in @('01-create-database.sql','02-migration-0001.sql','03-migration-0002.sql','04-migration-0003.sql','05-migration-0004.sql')){Invoke-File (Join-Path './repository' $p)}
  $before=@(Get-Ledger)
  if($before.Count -ne 4){throw 'Expected version 4.'}
- Invoke-Query "CREATE TABLE tempdb.dbo.Phase036BSignal(SignalName varchar(20) PRIMARY KEY);" | Out-Null
+ Invoke-Query "CREATE TABLE tempdb.dbo.Phase036BSignal(SignalName varchar(20) PRIMARY KEY); CREATE TABLE tempdb.dbo.Phase036BRelease(SignalName varchar(20) PRIMARY KEY);" | Out-Null
  Invoke-Race './tests/phase-03.6B/migration-a.sql' './repository/06-migration-0005.sql' '5 Alert outbox and monitoring health' -Migration
  $after=@(Get-Ledger)
  if($after.Count -ne 5 -or ($after[0..3] -join '|') -cne ($before -join '|')){throw 'Migration history changed.'}

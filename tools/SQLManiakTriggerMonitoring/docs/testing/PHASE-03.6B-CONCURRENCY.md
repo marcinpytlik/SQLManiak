@@ -16,3 +16,6 @@ The runner creates a new GUID-suffixed Compose project using the already tested 
 - Bounded waits, worker exit codes and explicit PASS markers required. No fixed sleep used as proof of concurrency. No production writer, mail, state machine or importer is tested. Test code has not been executed by authoring assistant.
 
 Expected order: INT11_MIGRATION_CONCURRENCY PASS, INT09_CONCURRENT_INCIDENT PASS, INT10_CONCURRENT_ALERT PASS, CONCURRENCY_PROJECT_REMOVED PASS, PHASE 03.6B PASS. All three require actual BLOCKING_EVIDENCE.
+
+## Correction 03.6B.1
+First run installed 0001–0004 but timed out waiting for the DMV WAITFOR/open_transaction_count readiness predicate. Root cause not established. Replace readiness sampling with explicit READY insert after lock/write in A's transaction; observer reads only test signal with READUNCOMMITTED. RELEASE uses independent tempdb table to avoid conflicting with A's uncommitted READY. Still require real B blocked by A in DMV before release. Increase readiness polling budget and A deadline; print worker output and session diagnostics on timeout. Retest in new isolated project; previous failed project retained. No changes to migrations or application tables.
