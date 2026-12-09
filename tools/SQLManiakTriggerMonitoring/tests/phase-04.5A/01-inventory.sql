@@ -22,7 +22,7 @@ IF @block IS NOT NULL OR @XelPath<>N'/var/opt/mssql/log/TriggerMonitoringLabXE*.
 DECLARE @sessionId int;
 SELECT @sessionId=event_session_id FROM sys.server_event_sessions WHERE name=N'TriggerMonitoringLabXE';
 -- Preserve native DMV data types without conversion through a datetime variable.
-SELECT name,address,create_time INTO #RuntimeBefore FROM sys.dm_xe_sessions WHERE name=N'TriggerMonitoringLabXE';
+SELECT s.name,s.address,s.create_time,s.dropped_event_count,s.dropped_buffer_count,i.sqlserver_start_time,i.ms_ticks INTO #RuntimeBefore FROM sys.dm_xe_sessions s CROSS JOIN sys.dm_os_sys_info i WHERE s.name=N'TriggerMonitoringLabXE';
 IF @sessionId IS NULL OR (SELECT COUNT(*) FROM #RuntimeBefore)<>1 THROW 52303,'Expected running LAB XE.',1;
 SELECT CONCAT('INV_RUNTIME_TYPE|',t.name,'|scale=',c.scale,'|precision=',c.precision)
 FROM tempdb.sys.columns c JOIN tempdb.sys.types t ON t.user_type_id=c.user_type_id
@@ -47,13 +47,22 @@ SELECT CONCAT('INV_FILE|',FileName,'|',COUNT_BIG(*),'|',SUM(EventCount),'|',MIN(
 FROM #XeBlocks GROUP BY FileName ORDER BY FileName;
 SELECT CONCAT('INV_TOTAL|',COUNT_BIG(*),'|',SUM(EventCount),'|',SUM(PayloadBytes)) FROM #XeBlocks;
 IF (SELECT COUNT_BIG(*) FROM #XeStage)<>(SELECT SUM(EventCount) FROM #XeBlocks) THROW 52305,'Stage count mismatch.',1;
-SELECT name,address,create_time INTO #RuntimeAfter FROM sys.dm_xe_sessions WHERE name=N'TriggerMonitoringLabXE';
+SELECT s.name,s.address,s.create_time,s.dropped_event_count,s.dropped_buffer_count,i.sqlserver_start_time,i.ms_ticks INTO #RuntimeAfter FROM sys.dm_xe_sessions s CROSS JOIN sys.dm_os_sys_info i WHERE s.name=N'TriggerMonitoringLabXE';
 SELECT CONCAT('INV_RUNTIME_AFTER|',name,'|',CONVERT(varchar(34),address,1),'|',CONVERT(varchar(33),create_time,126)) FROM #RuntimeAfter;
+-- Inventory acceptance is not continuity acceptance. Native create_time is
+-- experimentally unstable (see 04.5A.2); no arbitrary tolerance is applied.
 IF (SELECT COUNT(*) FROM #RuntimeAfter)<>1
- OR EXISTS(SELECT name,address,create_time FROM #RuntimeBefore EXCEPT SELECT name,address,create_time FROM #RuntimeAfter)
- OR EXISTS(SELECT name,address,create_time FROM #RuntimeAfter EXCEPT SELECT name,address,create_time FROM #RuntimeBefore)
- THROW 52306,'XE runtime identity differs between samples.',1;
-SELECT 'INV_RUNTIME_IDENTITY PASS';
+ OR EXISTS(SELECT name,address,sqlserver_start_time FROM #RuntimeBefore EXCEPT SELECT name,address,sqlserver_start_time FROM #RuntimeAfter)
+ OR EXISTS(SELECT name,address,sqlserver_start_time FROM #RuntimeAfter EXCEPT SELECT name,address,sqlserver_start_time FROM #RuntimeBefore)
+ OR EXISTS(SELECT 1 FROM #RuntimeBefore b CROSS JOIN #RuntimeAfter a WHERE a.ms_ticks<b.ms_ticks OR a.dropped_event_count<b.dropped_event_count OR a.dropped_buffer_count<b.dropped_buffer_count)
+ THROW 52306,'XE runtime observation changed or counters regressed.',1;
+SELECT CONCAT('INV_RUNTIME_COUNTERS|EngineStart=',CONVERT(varchar(33),a.sqlserver_start_time,126),'|TicksBefore=',b.ms_ticks,'|TicksAfter=',a.ms_ticks,'|DroppedEventsBefore=',b.dropped_event_count,'|DroppedEventsAfter=',a.dropped_event_count,'|DroppedBuffersBefore=',b.dropped_buffer_count,'|DroppedBuffersAfter=',a.dropped_buffer_count)
+FROM #RuntimeBefore b CROSS JOIN #RuntimeAfter a;
+IF EXISTS(SELECT create_time FROM #RuntimeBefore EXCEPT SELECT create_time FROM #RuntimeAfter)
+ SELECT 'INV_RUNTIME_TIMESTAMP_VARIATION OBSERVED';
+ELSE SELECT 'INV_RUNTIME_TIMESTAMP_VARIATION NOT_OBSERVED';
+SELECT 'INV_RUNTIME_OBSERVATION PASS';
+SELECT 'INV_RUNTIME_CONTINUITY UNCERTAIN';
 IF @blocksBefore<>(SELECT COUNT_BIG(*) FROM monitoring.XeImportedBlock) OR @rawBefore<>(SELECT COUNT_BIG(*) FROM monitoring.XeRawEvent) OR @cpBefore<>(SELECT COUNT_BIG(*) FROM monitoring.XeCheckpoint)
  THROW 52307,'Repository counts changed during sample.',1;
 SELECT 'INV_SQL_READ_ONLY PASS';
