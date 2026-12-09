@@ -10,3 +10,6 @@ Run from module root:
 pwsh -NoProfile -File ./tests/phase-04.5D/Invoke-RolloverTests.ps1
 ```
 Expect RO01–10 PASS, RO_TEST_SESSION_REMOVED PASS and PHASE 04.5D PASS. Preserve RO_RUN, RO_TARGET, RO_SWITCH, RO_ORDER, RO_FILE, RO_RESUME and JSON output. SQL and native parser not executed by authoring assistant. Windows/FCI and retention deletion deferred.
+
+## Correction 04.5D.1
+Initial run at 2302a2a: 18 PowerShell parser checks PASS; dynamic CREATE EVENT SESSION failed with 102 near EVENT/TARGET and 319 near WITH, before workload. Missing comma between ADD EVENT clauses corrected. ADD TARGET follows event list without comma. Print generated DDL before execution for diagnostic evidence. Existing-session guard remains; verify no retained probe definition before retry. No change to workload, main XE, repository or files. Runtime retest pending.

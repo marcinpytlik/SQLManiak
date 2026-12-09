@@ -26,10 +26,11 @@ SET @prefix=N'/var/opt/mssql/log/RolloverProbe_'+@run;
 -- Workload marker deliberately contains no word TRIGGER; main statement filter
 -- may still capture diagnostic statements/DDL. Do not promise zero main events.
 SET @ddl=N'CREATE EVENT SESSION TriggerMonitoringRolloverLabXE ON SERVER
-ADD EVENT sqlserver.sql_statement_completed(WHERE ([sqlserver].[session_id]=('+CONVERT(nvarchar(12),@@SPID)+N') AND [sqlserver].[like_i_sql_unicode_string]([statement],N''%RO_PAYLOAD_MARKER%'')))
+ADD EVENT sqlserver.sql_statement_completed(WHERE ([sqlserver].[session_id]=('+CONVERT(nvarchar(12),@@SPID)+N') AND [sqlserver].[like_i_sql_unicode_string]([statement],N''%RO_PAYLOAD_MARKER%''))),
 ADD EVENT sqlserver.sp_statement_completed(WHERE ([sqlserver].[session_id]=('+CONVERT(nvarchar(12),@@SPID)+N') AND [sqlserver].[like_i_sql_unicode_string]([statement],N''%RO_PAYLOAD_MARKER%'')))
 ADD TARGET package0.event_file(SET filename=N'''+@prefix+N'.xel'',max_file_size=1,max_rollover_files=4)
 WITH (MAX_DISPATCH_LATENCY=1 SECONDS,STARTUP_STATE=OFF,EVENT_RETENTION_MODE=ALLOW_SINGLE_EVENT_LOSS);';
+SELECT CONCAT('RO_DDL|',@ddl);
 EXEC sys.sp_executesql @ddl;
 ALTER EVENT SESSION TriggerMonitoringRolloverLabXE ON SERVER STATE=START;
 SELECT CONCAT('RO_RUN|',@run,'|',@prefix,'|SPID=',@@SPID);
