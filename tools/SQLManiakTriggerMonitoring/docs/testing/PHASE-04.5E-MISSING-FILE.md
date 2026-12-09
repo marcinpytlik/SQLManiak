@@ -1,5 +1,5 @@
 # Phase 04.5E — Missing Checkpoint File Detection
-Status: implemented, runtime acceptance pending. Repository version 0008 unchanged.
+Status: PASS on SQL Server 2022 CU28 Linux LAB, commit 388134a. Repository version 0008 unchanged.
 
 ## Research contract
 Use the exact three retained files from accepted Phase 04.5D run 11D02B6F43C3435EA7F1D54BFFE80770. Copy to a unique MissingFileProbe_<GUID> subdirectory under log; compare SHA256 originals and copies before/after. No main files or originals moved/deleted. Requires GNU cp/mv/find/sha256sum and writable directory in Linux container. No new XE session, no workload. Retain all copies and directory on success/failure for evidence. A failed restoration requires manual inspection of printed directory and held subdirectory, not blind deletion.
@@ -14,3 +14,6 @@ From module root:
 pwsh -NoProfile -File ./tests/phase-04.5E/Invoke-MissingFileTests.ps1
 ```
 Expect MF01–08 PASS and PHASE 04.5E PASS. Preserve MF_COPY_DIRECTORY, MF_READER_RESULT, MF_RAW_MISSING_RESULT, MF_GUARD_DECISION and MF_EVIDENCE_RETAINED. No native parser or SQL execution by authoring assistant.
+
+## Acceptance 2026-12-09
+20 parser checks PASS; MF01–08 PASS. Baseline/restored 264 events from two files (240/24); missing first copy returned SQL 25717, OS error 2, zero staged rows. Guard BLOCKED_MISSING_CHECKPOINT_FILE; hashes unchanged; main repository read-only. Evidence directory /var/opt/mssql/log/MissingFileProbe_829426677b454c32979022ac3faf0061. No durable gap or actual import.
