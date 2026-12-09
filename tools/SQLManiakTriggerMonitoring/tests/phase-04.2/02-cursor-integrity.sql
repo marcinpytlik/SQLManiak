@@ -31,7 +31,14 @@ BEGIN TRY
  BEGIN TRY
   EXEC monitoring.ResolveXeCursor @s2,@g,@path OUTPUT,@file OUTPUT,@offset OUTPUT,@block OUTPUT,@rv OUTPUT;
  END TRY BEGIN CATCH SET @err=ERROR_NUMBER(); END CATCH;
- IF @err<>52020 OR @path IS NOT NULL OR XACT_STATE()<>1 THROW 52036,'Cross-source cursor accepted.',1;
+ -- OUTPUT copy-back is not guaranteed when EXEC terminates with THROW.
+ -- Only successful EXEC results are consumable; reject by error number and transaction state.
+ SELECT 'CP07_REJECTION_DIAGNOSTICS' TestName,@err ErrorNumber,XACT_STATE() TransactionState,@path CallerPathAfterError;
+ IF @err<>52020 OR XACT_STATE()<>1 THROW 52036,'Cross-source rejection or transaction state incorrect.',1;
+ -- Discard all outputs from failed EXEC explicitly.
+ SELECT @path=NULL,@file=NULL,@offset=NULL,@block=NULL,@rv=NULL;
+ EXEC monitoring.ResolveXeCursor @s2,@g2,@path OUTPUT,@file OUTPUT,@offset OUTPUT,@block OUTPUT,@rv OUTPUT;
+ IF ISNULL(@path,N'')<>N'/lab/a*.xel' OR @file IS NOT NULL OR @offset IS NOT NULL OR @block IS NOT NULL OR @rv IS NOT NULL THROW 52042,'Valid second source inherited first source cursor.',1;
  SET @err=0;
  BEGIN TRY
   INSERT monitoring.XeImportedBlock(SourceId,StreamGeneration,FileName,FileOffset,EventCount) VALUES(@s2,@g,N'/lab/a_0_1.xel',4096,1);
@@ -52,7 +59,9 @@ BEGIN TRY
  BEGIN TRY
   EXEC monitoring.ResolveXeCursor @s,@g,@path OUTPUT,@file OUTPUT,@offset OUTPUT,@block OUTPUT,@rv OUTPUT;
  END TRY BEGIN CATCH SET @err=ERROR_NUMBER(); END CATCH;
- IF @err<>52020 OR XACT_STATE()<>1 THROW 52040,'Closed stream cursor accepted.',1;
+ SELECT 'CP08_REJECTION_DIAGNOSTICS' TestName,@err ErrorNumber,XACT_STATE() TransactionState;
+ IF @err<>52020 OR XACT_STATE()<>1 THROW 52040,'Closed stream rejection or transaction state incorrect.',1;
+ SELECT @path=NULL,@file=NULL,@offset=NULL,@block=NULL,@rv=NULL;
  SELECT 'CP08_GENERATION_ISOLATION PASS' TestName;
  ROLLBACK;
 END TRY
