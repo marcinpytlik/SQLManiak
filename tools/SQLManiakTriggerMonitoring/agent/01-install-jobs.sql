@@ -12,6 +12,8 @@ BEGIN TRY
  EXEC dbo.sp_add_jobstep @job_id=@job,@step_name=N'Poll local triggers',@subsystem=N'TSQL',@database_name=N'SQLManiakTriggerMonitoring',@command=N'EXEC monitoring.PollAllTriggers;',@retry_attempts=0;
  EXEC dbo.sp_add_jobschedule @job_id=@job,@name=N'SQLManiakTriggerMonitoring-Poll-Minute',@enabled=1,@freq_type=4,@freq_interval=1,@freq_subday_type=4,@freq_subday_interval=1,@active_start_time=0;
  EXEC dbo.sp_add_jobserver @job_id=@job;
+ -- sp_add_job treats a non-NULL input job_id as an MSX insertion.
+ SET @job=NULL;
  EXEC dbo.sp_add_job @job_name=N'SQLManiakTriggerMonitoring-Mail',@enabled=0,@description=N'LAB: SQLManiak outbox dispatch',@owner_login_name=@owner,@job_id=@job OUTPUT;
  EXEC dbo.sp_add_jobstep @job_id=@job,@step_name=N'Reconcile and dispatch',@subsystem=N'TSQL',@database_name=N'SQLManiakTriggerMonitoring',@command=N'EXEC monitoring.ReconcileMailStatus; EXEC monitoring.DispatchAlerts;',@retry_attempts=0;
  EXEC dbo.sp_add_jobschedule @job_id=@job,@name=N'SQLManiakTriggerMonitoring-Mail-Minute',@enabled=1,@freq_type=4,@freq_interval=1,@freq_subday_type=4,@freq_subday_interval=1,@active_start_time=0;
