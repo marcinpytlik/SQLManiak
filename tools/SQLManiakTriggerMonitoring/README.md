@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03 PASS (LAB); Phase 04.1 — czytnik XEL i staging, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03 i 04.1 PASS (LAB); Phase 04.2 — tożsamość strumienia i checkpoint, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -46,3 +46,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 04.1
 [Czytnik XEL i staging](docs/testing/PHASE-04.1-XEL-READER.md). Bez zapisu do repozytorium i bez zatrzymywania XE.
+
+## Phase 04.2
+[Strumień i kursor](docs/testing/PHASE-04.2-CHECKPOINT.md). Migracja 0006. Instalator domyślnie do wersji 6; historyczne testy Phase 03 wymagają wersji 5.

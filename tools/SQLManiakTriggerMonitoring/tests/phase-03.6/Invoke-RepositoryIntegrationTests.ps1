@@ -34,13 +34,13 @@ try {
   }
   if(-not $ready){throw 'Clean instance not ready.'}
   Invoke-File './lab/01-setup.sql'
-  & './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file -Regression
+  & './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file -TargetVersion 5 -Regression
   'INT14_CLEAN_INSTALL PASS'
  } else {
-  & './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file
+  & './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file -TargetVersion 5
  }
  $before=@(Get-Ledger)
- & './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file
+ & './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file -TargetVersion 5
  if((@(Get-Ledger) -join '|') -cne ($before -join '|')){throw 'Installer replay changed ledger.'}
  'INSTALL_REPLAY PASS'
  Invoke-File './tests/phase-03.6/01-audit.sql'

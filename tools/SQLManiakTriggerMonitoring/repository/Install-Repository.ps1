@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$ProjectName='sqlmaniaktriggermonitoring',[string]$ComposeFile='compose.yaml',[switch]$Regression)
+param([string]$ProjectName='sqlmaniaktriggermonitoring',[string]$ComposeFile='compose.yaml',[switch]$Regression,[ValidateSet(5,6)][int]$TargetVersion=6)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Push-Location $root
@@ -15,8 +15,8 @@ try {
   if ($LASTEXITCODE -ne 0) {throw 'SQL query failed.'}
   return ($rows | ForEach-Object {$_.Trim()} | Where-Object {$_})
  }
- $names=@('Repository foundation','Monitoring configuration and object identity','XE blocks raw events and checkpoints','Trigger observations state and incidents','Alert outbox and monitoring health')
- $paths=@('02-migration-0001.sql','03-migration-0002.sql','04-migration-0003.sql','05-migration-0004.sql','06-migration-0005.sql')
+ $names=@('Repository foundation','Monitoring configuration and object identity','XE blocks raw events and checkpoints','Trigger observations state and incidents','Alert outbox and monitoring health','XE stream identity and cursor resolution')
+ $paths=@('02-migration-0001.sql','03-migration-0002.sql','04-migration-0003.sql','05-migration-0004.sql','06-migration-0005.sql','07-migration-0006.sql')
  function Get-Ledger {
   $exists=@(Invoke-Scalar "SELECT CASE WHEN OBJECT_ID(N'monitoring.SchemaVersion',N'U') IS NULL THEN 0 ELSE 1 END;" 'SQLManiakTriggerMonitoring')
   if ($exists.Count -ne 1 -or $exists[0] -notin '0','1') {throw 'Unexpected ledger probe.'}
@@ -24,7 +24,7 @@ try {
   Invoke-Scalar "SELECT CONCAT(MigrationVersion,'|',MigrationName,'|',CONVERT(varchar(33),AppliedUTC,126),'|',AppliedBy) FROM monitoring.SchemaVersion ORDER BY MigrationVersion;" 'SQLManiakTriggerMonitoring'
  }
  function Assert-Ledger([string[]]$Rows) {
-  if ($Rows.Count -gt $names.Count) {throw 'Unsupported newer schema.'}
+  if ($Rows.Count -gt $TargetVersion) {throw 'Unsupported newer schema.'}
   for($j=0;$j -lt $Rows.Count;$j++){
    $prefix=('{0}|{1}|' -f ($j+1),$names[$j])
    if (-not $Rows[$j].StartsWith($prefix,[StringComparison]::Ordinal)) {throw "Unexpected ledger row $($j+1)."}
@@ -33,7 +33,7 @@ try {
  Invoke-File './repository/01-create-database.sql'
  $before=@(Get-Ledger); Assert-Ledger $before
  if ($Regression -and $before.Count -ne 0) {throw 'Historical regression requires empty repository.'}
- for($v=$before.Count+1;$v -le 5;$v++){
+ for($v=$before.Count+1;$v -le $TargetVersion;$v++){
   $previous=@(Get-Ledger); Assert-Ledger $previous
   if ($previous.Count -ne ($v-1)) {throw 'Concurrent schema change: rerun after other installer finishes.'}
   Invoke-File (Join-Path './repository' $paths[$v-1])
@@ -52,7 +52,7 @@ try {
   }
  }
  $final=@(Get-Ledger); Assert-Ledger $final
- if($final.Count -ne 5){throw 'Repository not at version 5.'}
+ if($final.Count -ne $TargetVersion){throw 'Repository not at target version.'}
  for($j=0;$j -lt $before.Count;$j++){if($before[$j] -cne $final[$j]){throw 'Original ledger changed.'}}
  if($Regression){'INT15_HISTORICAL_REGRESSION PASS'}
  'INSTALL_REPOSITORY PASS'

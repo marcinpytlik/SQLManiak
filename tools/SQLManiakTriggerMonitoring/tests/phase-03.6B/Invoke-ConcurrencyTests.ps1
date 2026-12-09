@@ -96,7 +96,7 @@ try {
  if((@(Get-Ledger) -join '|') -cne ($after -join '|')){throw 'Migration replay changed ledger.'}
  $installJobs=@()
  foreach($n in 1..2){
-  $j=Start-Job -ArgumentList $root,$project,$file -ScriptBlock {param($root,$project,$file);$ErrorActionPreference='Stop';Set-Location $root;& './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file}
+  $j=Start-Job -ArgumentList $root,$project,$file -ScriptBlock {param($root,$project,$file);$ErrorActionPreference='Stop';Set-Location $root;& './repository/Install-Repository.ps1' -ProjectName $project -ComposeFile $file -TargetVersion 5}
   $installJobs+=@($j);$jobs.Add($j)
  }
  $null=Wait-Job -Job $installJobs -Timeout 120

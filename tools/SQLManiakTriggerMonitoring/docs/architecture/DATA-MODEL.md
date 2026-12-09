@@ -24,3 +24,5 @@ Phase 03.3: szczegóły fizycznego modelu XE i kontrakt zapisu: [testy i model](
 Phase 03.4: [model fizyczny i kontrakt](../testing/PHASE-03.4-STATE-REPOSITORY.md). Same ograniczenia nie gwarantują poprawności przejść, potwierdzenia ciągłości ani monotoniczności obserwacji. Te reguły realizuje przyszły writer Phase 05.
 
 Phase 03.5: [model alertów i health](../testing/PHASE-03.5-ALERT-REPOSITORY.md). Status wysyłki tylko w outbox, nie w historii decyzji. Reguły przejść, leasing, retry, wykrycie luk i atomowy writer pozostają do implementacji.
+
+Phase 04.2: XeStream(SourceId,StreamGeneration) composite PK, session/path, creation/closure metadata, one active per source; trusted FK from XeImportedBlock. RegisterXeStream and ResolveXeCursor expose registration and read-only cursor resolution. See [contract](../testing/PHASE-04.2-CHECKPOINT.md). No automatic rotation or checkpoint advance.
