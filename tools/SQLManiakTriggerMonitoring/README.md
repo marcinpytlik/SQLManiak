@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 01–02, LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 02.14 — dokumentacja badawcza; warunkowe przejście do Phase 03. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -15,3 +15,11 @@ Pliki XEL w /var/opt/mssql/log. XE filtruje tekst i może rejestrować dane wra�
 
 ## Kolejne etapy
 Patrz [plan i kryteria](docs/PHASES.md).
+
+## Jak czytać dokumentację
+- [Raport badawczy Phase 02](docs/research/PHASE-02-RESEARCH-REPORT.md) — wyniki i ograniczenia.
+- [Macierz XE](docs/research/XE-CAPTURE-MATRIX.md), [transakcje](docs/research/TRANSACTION-SEMANTICS.md), [rozbieżności](docs/research/DOCUMENTATION-DIVERGENCES.md), [import XEL](docs/research/XEL-IMPORT-FINDINGS.md).
+- [Architektura](docs/architecture/SOLUTION-ARCHITECTURE.md), [maszyna stanów](docs/architecture/STATE-MACHINE.md), [model danych](docs/architecture/DATA-MODEL.md), [ADR](docs/architecture/ARCHITECTURE-DECISIONS.md).
+- [Macierz testowa](docs/testing/LAB-TEST-MATRIX.md), [bramka i Phase 03](docs/testing/PHASE-02-ACCEPTANCE.md).
+
+Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie automatyzują jeszcze wszystkich scenariuszy. W trakcie badań STARTUP_STATE zmieniono na ON. Nie uruchamiaj cleanup ani czytnika zatrzymującego XE w trakcie eksperymentu ciągłego.
