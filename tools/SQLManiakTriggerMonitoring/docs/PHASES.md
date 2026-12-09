@@ -24,3 +24,6 @@ Dla każdego przypadku zapisz stan przed/po, UTC, event name, statement, login, 
 - Osobny alert dla braku triggera/bazy, awarii Agent/XE i przerwy obserwacji. Nie automatyzuj ENABLE.
 - FCI: trwałe repozytorium i dostępny na obu węzłach XEL, test restartu. Retencja, uprawnienia i limit narzutu przed produkcją.
 - Mail: trwała kolejka, unikat incydent/typ alertu, obsługa niejednoznacznego wyniku wysyłki; nie obiecuj exactly-once dostarczenia SMTP.
+
+## Uproszczony plan po Phase 04.5
+Phase 04.6–04.9 łączymy w jeden etap [Importer Finalization & Acceptance](testing/PHASE-04-FINAL.md): współbieżny ten sam blok, rollback/wznowienie, pomiar writer i integralność. Wyniki 04.1–04.5 zachowujemy. Po bramce przechodzimy do Phase 05, bez deklarowania gotowości produkcyjnej importera. Aktywny strumień, dynamiczny plan, automatyczna integracja luk oraz pozostałe krytyczne testy pozostają w backlogu bramki wdrożeniowej.

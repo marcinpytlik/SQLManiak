@@ -1,8 +1,11 @@
 # Phase 04.5I — Integration & Acceptance
-Status: implemented; runtime acceptance pending. Schema 0011 unchanged. No new migration.
+Status: PASS on SQL Server 2022 CU28 Linux LAB, commit 2ebcaa0. Schema 0011 unchanged. No new migration.
 IA01–02 audit exact ledger, 19 tables/9 procedures, expected 38 FK/44 CHECK, trusted constraints and nine required filtered unique indexes. IA03–04 clean isolated Docker project (no published port), installer historical regression at versions 1–5, migrations 6–11, replay unchanged, audit and consistency. Clean project removed only on success, retained on failure. Image tag is mutable; not a pinned build. IA05–06 main LAB frozen fixture: first sqlcmd process commits ten blocks, exits normally; next process verifies persisted ID/rowversion, actual resume from offset 1830912 returns 264 rows, imports eleven remaining blocks and compares all 504 with original stage. This is orderly reconnect, not crash or lost acknowledgement. SPID may be reused. IA07 synthetic gap and explicit recovery, new independent plan/checkpoint, retained old history; no physical deletion. IA08 main source untouched, IA09 consistency and scoped cleanup, IA10 ledger unchanged and evidence collected. Real source remains excluded. No live plan extension, forced rollback, concurrency, performance, Windows/FCI, or completeness guarantee. No mail.
 Run from module root:
 ```powershell
 pwsh -NoProfile -File ./tests/phase-04.5I/Invoke-IntegrationTests.ps1
 ```
 Requires TRIGGER_LAB_PASSWORD set, Docker capacity for second container, original rollover files retained. Do not retry if fixture retained without inspecting. Historical regression is limited to existing installer tests 1–5, not full replay of all past runners. SQL and native parser not executed by authoring assistant. Final acceptance must be reviewed from actual logs; Phase 04.6–04.9 still pending.
+
+## Acceptance
+25 PowerShell parser checks PASS; IA01–10 PASS. 19 tables/9 procedures, 38 FK/44 CHECK, required filtered indexes and SET options PASS on main and clean LAB. Clean project sqlmaniak-trigger-ia-f2a64ecaf1da removed. Source 18, generation E0D27C43-BBAA-4B88-98B4-9BD69CFAFD97; checkpoint 52, version 0x0000000000000878, SPID 54 reused by independent processes; 240 + 264 events, blocks 43–63, exact multiset. Gap 5, recovery C4DB63A2-4ABB-49A7-BA70-F8CEA9E41DB4, cleanup PASS. Phase 04.5 accepted for frozen-fixture LAB only.
