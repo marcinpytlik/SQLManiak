@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03, 04.1–04.4 i 04.5A–C PASS (LAB); Phase 04.5D — kontrolowany rollover, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03, 04.1–04.4 i 04.5A–D PASS (LAB); Phase 04.5E — brak pliku checkpointu, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -67,3 +67,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 04.5D
 [Kontrolowany rollover](docs/testing/PHASE-04.5D-ROLLOVER.md). Osobna sesja badawcza, unikalne pliki, ograniczone obciążenie, bez trwałego importu.
+
+## Phase 04.5E
+[Brak pliku checkpointu](docs/testing/PHASE-04.5E-MISSING-FILE.md). Kopie zaakceptowanych plików rollover, prototyp fail-closed, bez trwałego importu.

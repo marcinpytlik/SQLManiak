@@ -1,5 +1,5 @@
 # Phase 04.5D — File Ordering & Rollover
-Status: implemented; runtime acceptance pending. Repository version 0008 unchanged.
+Status: PASS on SQL Server 2022 CU28 Linux LAB, commit d37da8f. Repository version 0008 unchanged.
 
 Separate session TriggerMonitoringRolloverLabXE, unique RolloverProbe_<run GUID> filename prefix, max_file_size=2 MB, max_rollover_files=4, latency 1 second, startup OFF. Filter by current sqlcmd session_id and marker, capture statement events. Bounded synthetic comment workload, no trigger or business table changes. Stop once three distinct active paths observed (two transitions), maximum 60 rounds of 12 statements. No manual rollover or main-session stop. If engine skips a file between observations, final membership check rejects. Event size/compression/capture behavior may prevent reaching target; failure is diagnostic, not permission to increase workload without review. No guarantee main XE captures zero diagnostic events. Main repository count/cursor checks and sampled runtime address, nonregressing loss counters; no claim continuity.
 
@@ -19,3 +19,6 @@ At dca2207, generated CREATE EVENT SESSION reached target parameter validation; 
 
 ## Correction 04.5D.3
 Size probe at b187d0a: 1 MB rejected with 25641; every integer 2–20 MB accepted at CREATE, 19/20. Metadata max_file_size uint64 default 1024 MB, max_rollover_files uint32 default 5. Select 2 MB, the smallest tested accepted positive integer; runtime rollover still pending. Keep 60 x 12 workload bound. Permit initial sample with valid EventFileTarget root and no File element before first workload; later absent file remains a failure. No universal minimum or runtime guarantee. No migration or main session changes. Retest original rollover runner.
+
+## Acceptance 2026-12-09
+RO01–10 PASS. Run 11D02B6F43C3435EA7F1D54BFFE80770; three files observed at samples 0/11/21, 21 rounds/252 statements, 504 events in 21 blocks (240/240/24 events, 10/10/1 blocks). All NameIndex=0, FILETIME increasing. Min event minus candidate UTC +50/-650/-306 ms; not a timestamp lower bound. First file max offset 1830912, exclusive resume returned 264 events from two other files, exact multiset PASS. Closed candidate stable across reads and stop. Main protection and test session removal PASS. Completeness UNPROVEN. Retain originals for Phase 04.5E.
