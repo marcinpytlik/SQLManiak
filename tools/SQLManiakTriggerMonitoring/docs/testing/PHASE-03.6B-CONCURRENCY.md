@@ -1,5 +1,5 @@
 # Phase 03.6B — Concurrency
-Status: implemented, runtime acceptance pending. Phase 03.6A passed on existing and clean SQL Server 2022 CU28 LAB; 16 tables, 3 procedures, 32 trusted FK, 40 trusted CHECK, five migrations and historical regression passed.
+Status: PASS on SQL Server 2022 CU28 LAB, commit 5a5a666. Phase 03.6A passed on existing and clean SQL Server 2022 CU28 LAB; 16 tables, 3 procedures, 32 trusted FK, 40 trusted CHECK, five migrations and historical regression passed.
 
 Run from module directory:
 ```powershell
@@ -25,3 +25,6 @@ Second run reached READY but migration B returned 51603 before observer detected
 
 ## Correction 03.6B.3
 The 03.6B.2 runner was malformed during source generation: JavaScript string replacement interpreted the regex end anchor followed by a single quote as the special suffix substitution sequence, duplicating the remaining script and truncating the PowerShell string at line 52. This caused a parser error at line 55 before Docker startup. Restore the complete readiness condition and remove the duplicated suffix; preserve the SPID-based observer and original acceptance requirements. Run the PowerShell AST parser preflight before executing. No migration or database changes. Runtime acceptance pending.
+
+## Final acceptance 2026-12-09
+PARSER_VALIDATION PASS. INT11: 56 blocked by 59, APPLICATION WAIT, migration 0005 committed, both installer replays PASS. INT09: 56 blocked by 55 LCK_M_X KEY 6:72057594047234048, duplicate 2601. INT10: 56 blocked by 55 LCK_M_X KEY 6:72057594048348160, duplicate 2601, final counts PASS. 32 FK/40 CHECK, final audit PASS. Temporary project removed; prior failed projects also removed by operator. Phase 03 accepted in defined LAB scope (15/15). Concurrent whole-installer upgrades and production permissions remain deferred.
