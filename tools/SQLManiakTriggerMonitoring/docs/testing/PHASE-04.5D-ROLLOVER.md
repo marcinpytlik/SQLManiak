@@ -1,0 +1,12 @@
+# Phase 04.5D — File Ordering & Rollover
+Status: implemented; runtime acceptance pending. Repository version 0008 unchanged.
+
+Separate session TriggerMonitoringRolloverLabXE, unique RolloverProbe_<run GUID> filename prefix, max_file_size=1 MB, max_rollover_files=4, latency 1 second, startup OFF. Filter by current sqlcmd session_id and marker, capture statement events. Bounded synthetic comment workload, no trigger or business table changes. Stop once three distinct active paths observed (two transitions), maximum 60 rounds of 12 statements. No manual rollover or main-session stop. If engine skips a file between observations, final membership check rejects. Event size/compression/capture behavior may prevent reaching target; failure is diagnostic, not permission to increase workload without review. No guarantee main XE captures zero diagnostic events. Main repository count/cursor checks and sampled runtime address, nonregressing loss counters; no claim continuity.
+
+Compare first observed closed candidate full binary multiset twice while probe running, then after stopping only probe. Freeze stream for wildcard read and exact cross-file resume from maximum first-file offset; compare full multisets against other two files, no ordering based on TVF output row sequence. Observe actual target transition sequence and decode name tokens via PowerShell. RO05/06/09 indicate collected evidence, not universal naming/order guarantee. Completeness remains UNPROVEN. No durable imports. Successful run drops only probe session definition, retains unique XEL files for future missing-file tests. Failure may leave running probe session; inspect before retry; never delete main files. No persistent repository changes or migration.
+
+Run from module root:
+```powershell
+pwsh -NoProfile -File ./tests/phase-04.5D/Invoke-RolloverTests.ps1
+```
+Expect RO01–10 PASS, RO_TEST_SESSION_REMOVED PASS and PHASE 04.5D PASS. Preserve RO_RUN, RO_TARGET, RO_SWITCH, RO_ORDER, RO_FILE, RO_RESUME and JSON output. SQL and native parser not executed by authoring assistant. Windows/FCI and retention deletion deferred.
