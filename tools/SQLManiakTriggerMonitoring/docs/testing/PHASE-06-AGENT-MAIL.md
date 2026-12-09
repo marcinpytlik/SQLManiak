@@ -1,0 +1,12 @@
+# Phase 06 — SQL Agent & Database Mail
+Status: implemented, runtime acceptance pending. Migration 0013 adds MailConfiguration and PollAllTriggers, DispatchAlerts, ReconcileMailStatus. Jobs installed disabled, one-minute schedules, LAB sysadmin owner, no secrets. Poll all enabled local LAB triggers; manual job execution may update main trigger observation (does not change trigger state). No mail by default.
+
+Run one runner:
+```powershell
+pwsh -NoProfile -File ./tests/phase-06/Invoke-AgentMailTests.ps1
+```
+Requires Agent running, schema 0012/0013. Creates jobs once, refuses name collisions. Actual manual Agent poll; dedicated Phase06Orders disabled, simulated 61 minutes, pending alert; dispatch disabled verified. Fixture and jobs intentionally retained for SMTP smoke test. No repeated run until inspection/cleanup. Expected AM01–03 and PHASE 06 AGENT/OUTBOX PASS - SMTP PENDING.
+
+SMTP: configure approved existing profile in msdb; Microsoft Linux guide https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-db-mail-sql-agent and sp_send_dbmail https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-send-dbmail-transact-sql. Enable Database Mail XPs only in dedicated LAB with authorization. Use SSMS to configure approved relay (or local SMTP capture), no secrets in Git. Execute edited local copy agent/02-configure-mail.example.sql; review ALL pending alerts before enabling. Set IsEnabled=1 explicitly, execute agent/03-dispatch-demo.sql, check sysmail_allitems and sysmail_event_log, call ReconcileMailStatus again. ENQUEUED is not delivered; MAIL_SENT is SMTP submission, not proof inbox delivery. Disable configuration after smoke. Jobs remain disabled until explicit enable via msdb.dbo.sp_update_job. Retain evidence; enable test trigger or disable test registration before general scheduling.
+
+Dispatch serialized with transaction applock, sp_send_dbmail and outbox update in same local cross-database transaction per alert, documented caller transaction semantics; test real enqueue pending. Failure marks AMBIGUOUS conservatively, no automatic resend; Database Mail handles its own transport retries. No automatic retry for uncertain outcomes; manual reconciliation required. Existing expired leases not reclaimed. No production permissions, cross-database failover/restore consistency, job watchdog, or real XE integration. No native runtime execution by authoring assistant. Do not treat Phase 06 as fully accepted until real SMTP smoke succeeds.
