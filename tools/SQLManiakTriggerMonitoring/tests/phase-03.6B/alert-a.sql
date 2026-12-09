@@ -28,7 +28,7 @@ VALUES(@s,@t,@g,@i,'CONTINUITY_UNCERTAIN',N'Synthetic concurrency test',N'No rea
 SET @a=SCOPE_IDENTITY();
 INSERT monitoring.AlertOutbox(AlertId) VALUES(@a);
 -- Publish readiness only after successful acquisition/write.
-INSERT tempdb.dbo.Phase036BSignal(SignalName) VALUES('READY');
+INSERT tempdb.dbo.Phase036BSignal(SignalName,SessionId) VALUES('READY',@@SPID);
 RAISERROR('A_WRITE_READY',0,1) WITH NOWAIT;
 DECLARE @deadline datetime2(7)=DATEADD(second,120,SYSUTCDATETIME());
 WHILE NOT EXISTS(SELECT 1 FROM tempdb.dbo.Phase036BRelease WITH (READUNCOMMITTED) WHERE SignalName='RELEASE')

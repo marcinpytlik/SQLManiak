@@ -17,7 +17,7 @@ DECLARE @rc int;
 EXEC @rc=sys.sp_getapplock @Resource=N'SQLManiakTriggerMonitoring:migration',@LockMode=N'Exclusive',@LockOwner=N'Transaction',@LockTimeout=10000;
 IF @rc<0 THROW 51805,'Cannot acquire migration lock.',1;
 -- Publish readiness only after successful acquisition/write.
-INSERT tempdb.dbo.Phase036BSignal(SignalName) VALUES('READY');
+INSERT tempdb.dbo.Phase036BSignal(SignalName,SessionId) VALUES('READY',@@SPID);
 RAISERROR('A_WRITE_READY',0,1) WITH NOWAIT;
 DECLARE @deadline datetime2(7)=DATEADD(second,120,SYSUTCDATETIME());
 WHILE NOT EXISTS(SELECT 1 FROM tempdb.dbo.Phase036BRelease WITH (READUNCOMMITTED) WHERE SignalName='RELEASE')
