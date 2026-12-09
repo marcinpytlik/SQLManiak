@@ -14,3 +14,6 @@ From module directory, existing main container running, no other importer or mai
 pwsh -NoProfile -File ./tests/phase-04.5A/Invoke-FileInventoryTests.ps1
 ```
 Check syntax of .ps1 and .psm1 before execution. Expected INV01–06 PASS, INV_SQL_READ_ONLY PASS, INV07 count and PHASE 04.5A PASS. Preserve output including INV_CONFIG, INV_SESSION, INV_TARGET_FIELD, INV_FILE, INV_TOTAL and JSON reconciliation report. No files written on host. No SQL or native PowerShell parser executed by authoring assistant.
+
+## Correction 04.5A.1
+First run: 3 physical files, 142 blocks, 891 events, 8377960 decoded payload bytes. SQL read completed but 52306 failed before filesystem AFTER sample. Original create_time was copied to datetime; a precision mismatch is suspected, not established. Capture native DMV name/address/create_time in two SELECT INTO snapshots, compare exact native values in both directions and require one row each. Print actual type/scale/precision and legacy datetime conversion equality, plus both runtime samples. If identity differs, still fail. No changes to session, migrations, files or PowerShell. Equal snapshots are evidence of observed identity only, not proof of uninterrupted operation between samples. Retest pending.
