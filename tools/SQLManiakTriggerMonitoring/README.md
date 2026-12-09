@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03–05 PASS (ograniczony LAB); Phase 06 — Agent i Database Mail, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03–06 PASS (ograniczony LAB); Phase 07–08 połączone — Production Readiness, test LAB oczekuje na wykonanie; bramki produkcyjne otwarte. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -91,3 +91,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 06
 [SQL Agent i Database Mail](docs/testing/PHASE-06-AGENT-MAIL.md). Migracja 0013, dwa domyślnie wyłączone joby, jawna konfiguracja SMTP, bez automatycznej wysyłki podczas testu.
+
+## Phase 07–08
+[Production Readiness](docs/testing/PHASE-07-08-READINESS.md). Migracja 0014: health check, widok stanu operacyjnego, diagnostyczny odczyt XE. Nadal LAB; rzeczywiste FCI i integracja aktywnego importera pozostają otwarte.

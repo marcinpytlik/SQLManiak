@@ -8,8 +8,7 @@
 | 04 | Import XEL | restartowalny checkpoint, deduplikacja, wykrycie utraty plików |
 | 05 | State machine | próg 60 min, jeden incydent na ciągłe wyłączenie, reset po enable |
 | 06 | Agent/Database Mail | kontrola co minutę, kolejka i retry, status dostarczenia odrębny od enqueue |
-| 07 | Testy awaryjne | rollback, ponowne wyłączenie, brak obiektu/bazy, przerwy monitoringu |
-| 08 | FCI/wydajność | test failover, dostępność XEL, pomiar narzutu |
+| 07–08 | Production Readiness | jeden test LAB + jawne bramki rzeczywistego wdrożenia Windows FCI |
 | 09 | Wdrożenie | runbook, rollback, uprawnienia, retencja, pilot |
 
 ## Phase 02: macierz do wypełnienia
@@ -27,3 +26,5 @@ Dla każdego przypadku zapisz stan przed/po, UTC, event name, statement, login, 
 
 ## Uproszczony plan po Phase 04.5
 Phase 04.6–04.9 łączymy w jeden etap [Importer Finalization & Acceptance](testing/PHASE-04-FINAL.md): współbieżny ten sam blok, rollback/wznowienie, pomiar writer i integralność. Wyniki 04.1–04.5 zachowujemy. Po bramce przechodzimy do Phase 05, bez deklarowania gotowości produkcyjnej importera. Aktywny strumień, dynamiczny plan, automatyczna integracja luk oraz pozostałe krytyczne testy pozostają w backlogu bramki wdrożeniowej.
+
+Phase 07 i 08 połączone: [Production Readiness](testing/PHASE-07-08-READINESS.md). Akceptacja LAB nie zastępuje otwartych bramek produkcyjnych.
