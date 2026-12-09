@@ -15,10 +15,16 @@ EXEC monitoring.RegisterTrigger @source,N'TriggerMonitoringLab',N'dbo',N'Orders'
 IF @id IS NULL OR @id<>@again OR @g IS NULL OR NOT EXISTS(SELECT 1 FROM monitoring.ObjectGeneration WHERE GenerationId=@g AND ClosedUTC IS NULL) THROW 51300,'Registration replay failed.',1;
 IF NOT EXISTS(SELECT 1 FROM monitoring.MonitoredTrigger WHERE TriggerId=@id AND AlertThresholdMinutes=60 AND PollingIntervalSeconds=60 AND MetadataLockTimeoutMs=3000) THROW 51301,'Unexpected defaults.',1;
 SELECT 'REGISTER_REPLAY' TestName,'PASS' Result;
-DECLARE @observed table(TriggerId bigint,GenerationId bigint,ObservedState varchar(20),IdentityStatus varchar(20),DatabaseId int,DatabaseGuid uniqueidentifier,ObjectId int,ParentId int,ObjectCreateDate datetime,IsDisabled bit,ObservationUTC datetime2(7),ErrorNumber int,ErrorMessage nvarchar(2048));
-INSERT @observed EXEC monitoring.ValidateTrigger @id;
-IF NOT EXISTS(SELECT 1 FROM @observed WHERE IdentityStatus='MATCH' AND ObservedState IN('ENABLED','DISABLED') AND ErrorNumber IS NULL) THROW 51302,'Validation failed.',1;
-SELECT * FROM @observed;
+DECLARE @state varchar(20),@identity varchar(20),@error int;
+SET LOCK_TIMEOUT 1234;
+EXEC monitoring.ValidateTrigger @id,@state OUTPUT,@identity OUTPUT,@error OUTPUT,0;
+IF ISNULL(@identity,'')<>'MATCH' OR ISNULL(@state,'') NOT IN('ENABLED','DISABLED') OR @error IS NOT NULL THROW 51302,'Validation failed.',1;
+IF @@LOCK_TIMEOUT<>1234 THROW 51304,'Validation leaked lock timeout.',1;
+EXEC monitoring.RegisterTrigger @source,N'TriggerMonitoringLab',N'dbo',N'Orders',N'trg_Orders',@again OUTPUT;
+IF @@LOCK_TIMEOUT<>1234 THROW 51305,'Registration leaked lock timeout.',1;
+SET LOCK_TIMEOUT -1;
+SELECT @state ObservedState,@identity IdentityStatus;
+SELECT 'LOCK_TIMEOUT_SCOPE' TestName,'PASS' Result;
 SELECT 'VALIDATE' TestName,'PASS' Result;
 DECLARE @err int=0,@bad bigint;
 BEGIN TRY

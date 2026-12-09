@@ -115,7 +115,6 @@ BEGIN
  SET @TriggerId=NULL;
  IF @@TRANCOUNT<>0 THROW 51210,''Use independent autocommit connection.'',1;
  IF NULLIF(LTRIM(RTRIM(@SourceName)),N'''') IS NULL THROW 51211,''Source name required.'',1;
- DECLARE @OldTimeout int=@@LOCK_TIMEOUT;
  SET LOCK_TIMEOUT 3000;
  BEGIN TRY
   BEGIN TRANSACTION;
@@ -152,20 +151,20 @@ BEGIN
   END
   ELSE UPDATE monitoring.ObjectGeneration SET LastSeenUTC=@now WHERE TriggerId=@TriggerId AND ClosedUTC IS NULL;
   COMMIT;
-  SET LOCK_TIMEOUT @OldTimeout;
  END TRY
  BEGIN CATCH
   IF @@TRANCOUNT>0 ROLLBACK;
   SET @TriggerId=NULL;
-  SET LOCK_TIMEOUT @OldTimeout;
   THROW;
  END CATCH;
 END;');
- EXEC(N'CREATE PROCEDURE monitoring.ValidateTrigger @TriggerId bigint
+ EXEC(N'CREATE PROCEDURE monitoring.ValidateTrigger @TriggerId bigint,
+ @ObservedState varchar(20)=NULL OUTPUT,@IdentityStatus varchar(20)=NULL OUTPUT,
+ @ErrorNumber int=NULL OUTPUT,@EmitResult bit=1
 AS
 BEGIN
  SET NOCOUNT ON;
- DECLARE @database sysname,@schema sysname,@table sysname,@trigger sysname,@timeout int,@old int=@@LOCK_TIMEOUT,
+ DECLARE @database sysname,@schema sysname,@table sysname,@trigger sysname,@timeout int,
  @db int,@guid uniqueidentifier,@obj int,@par int,@created datetime,@disabled bit,@cs sysname,@ct sysname,@cg sysname,
  @generation bigint,@expectedDb int,@expectedGuid uniqueidentifier,@expectedObj int,@expectedPar int,@expectedCreated datetime,
  @state varchar(20)=''UNKNOWN'',@identity varchar(20)=''UNKNOWN'',@error int=NULL,@message nvarchar(2048)=NULL;
@@ -176,9 +175,14 @@ BEGIN
  WHERE m.TriggerId=@TriggerId AND m.IsEnabled=1 AND s.IsEnabled=1 AND s.InstanceName=CONVERT(sysname,SERVERPROPERTY(''ServerName''));
  IF @database IS NULL THROW 51220,''Unknown, disabled or nonlocal configuration.'',1;
  IF @@TRANCOUNT<>0 THROW 51221,''Use independent autocommit connection.'',1;
- SET LOCK_TIMEOUT @timeout;
+ IF @timeout NOT BETWEEN 1 AND 60000 THROW 51222,''Invalid metadata lock timeout.'',1;
  BEGIN TRY
-  EXEC monitoring.ResolveTrigger @database,@schema,@table,@trigger,@db OUTPUT,@guid OUTPUT,@obj OUTPUT,@par OUTPUT,@created OUTPUT,@disabled OUTPUT,@cs OUTPUT,@ct OUTPUT,@cg OUTPUT;
+  -- SET and metadata read must execute in the same dynamic scope.
+  DECLARE @resolveSql nvarchar(max)=N''SET LOCK_TIMEOUT ''+CONVERT(nvarchar(12),@timeout)+N'';
+  EXEC monitoring.ResolveTrigger @database,@schema,@table,@trigger,@db OUTPUT,@guid OUTPUT,@obj OUTPUT,@par OUTPUT,@created OUTPUT,@disabled OUTPUT,@cs OUTPUT,@ct OUTPUT,@cg OUTPUT;'';
+  EXEC sys.sp_executesql @resolveSql,
+    N''@database sysname,@schema sysname,@table sysname,@trigger sysname,@db int OUTPUT,@guid uniqueidentifier OUTPUT,@obj int OUTPUT,@par int OUTPUT,@created datetime OUTPUT,@disabled bit OUTPUT,@cs sysname OUTPUT,@ct sysname OUTPUT,@cg sysname OUTPUT'',
+    @database,@schema,@table,@trigger,@db OUTPUT,@guid OUTPUT,@obj OUTPUT,@par OUTPUT,@created OUTPUT,@disabled OUTPUT,@cs OUTPUT,@ct OUTPUT,@cg OUTPUT;
   IF @obj IS NULL SELECT @state=''MISSING'',@identity=''MISSING'';
   ELSE IF @generation IS NULL OR @db<>@expectedDb OR @guid<>@expectedGuid OR @obj<>@expectedObj OR @par<>@expectedPar OR @created<>@expectedCreated
    SELECT @state=''UNKNOWN'',@identity=''CHANGED'';
@@ -187,8 +191,8 @@ BEGIN
  BEGIN CATCH
   SELECT @error=ERROR_NUMBER(),@message=ERROR_MESSAGE(),@state=''UNKNOWN'',@identity=''UNKNOWN'';
  END CATCH;
- SET LOCK_TIMEOUT @old;
- SELECT @TriggerId TriggerId,@generation GenerationId,@state ObservedState,@identity IdentityStatus,@db DatabaseId,@guid DatabaseGuid,@obj ObjectId,@par ParentId,@created ObjectCreateDate,@disabled IsDisabled,SYSUTCDATETIME() ObservationUTC,@error ErrorNumber,@message ErrorMessage;
+ SELECT @ObservedState=@state,@IdentityStatus=@identity,@ErrorNumber=@error;
+ IF @EmitResult=1 SELECT @TriggerId TriggerId,@generation GenerationId,@state ObservedState,@identity IdentityStatus,@db DatabaseId,@guid DatabaseGuid,@obj ObjectId,@par ParentId,@created ObjectCreateDate,@disabled IsDisabled,SYSUTCDATETIME() ObservationUTC,@error ErrorNumber,@message ErrorMessage;
 END;');
  INSERT monitoring.SchemaVersion(MigrationVersion,MigrationName) VALUES(2,N'Monitoring configuration and object identity');
  END;
