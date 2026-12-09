@@ -13,3 +13,6 @@ Expect RO01–10 PASS, RO_TEST_SESSION_REMOVED PASS and PHASE 04.5D PASS. Preser
 
 ## Correction 04.5D.1
 Initial run at 2302a2a: 18 PowerShell parser checks PASS; dynamic CREATE EVENT SESSION failed with 102 near EVENT/TARGET and 319 near WITH, before workload. Missing comma between ADD EVENT clauses corrected. ADD TARGET follows event list without comma. Print generated DDL before execution for diagnostic evidence. Existing-session guard remains; verify no retained probe definition before retry. No change to workload, main XE, repository or files. Runtime retest pending.
+
+## Diagnostic 04.5D.2
+At dca2207, generated CREATE EVENT SESSION reached target parameter validation; 25641 explicitly rejects max_file_size=1. Added independent size probe 1–20 MB, CREATE/DROP only (never START), unique filename prefix, guard against existing probe definitions, report metadata and exact errors, abort on unexpected rejection. This establishes accepted CREATE values only, not runtime rollover behavior or universal minimum. No workload, no change to main session, no file deletion, no modification to original rollover runner. Use Invoke-SizeProbe.ps1 and retain all SIZE_PROBE lines; original rollover remains blocked pending selection of tested value and workload review.
