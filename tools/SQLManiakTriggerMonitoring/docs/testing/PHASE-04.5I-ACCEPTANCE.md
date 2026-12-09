@@ -1,0 +1,8 @@
+# Phase 04.5I — Integration & Acceptance
+Status: implemented; runtime acceptance pending. Schema 0011 unchanged. No new migration.
+IA01–02 audit exact ledger, 19 tables/9 procedures, expected 38 FK/44 CHECK, trusted constraints and nine required filtered unique indexes. IA03–04 clean isolated Docker project (no published port), installer historical regression at versions 1–5, migrations 6–11, replay unchanged, audit and consistency. Clean project removed only on success, retained on failure. Image tag is mutable; not a pinned build. IA05–06 main LAB frozen fixture: first sqlcmd process commits ten blocks, exits normally; next process verifies persisted ID/rowversion, actual resume from offset 1830912 returns 264 rows, imports eleven remaining blocks and compares all 504 with original stage. This is orderly reconnect, not crash or lost acknowledgement. SPID may be reused. IA07 synthetic gap and explicit recovery, new independent plan/checkpoint, retained old history; no physical deletion. IA08 main source untouched, IA09 consistency and scoped cleanup, IA10 ledger unchanged and evidence collected. Real source remains excluded. No live plan extension, forced rollback, concurrency, performance, Windows/FCI, or completeness guarantee. No mail.
+Run from module root:
+```powershell
+pwsh -NoProfile -File ./tests/phase-04.5I/Invoke-IntegrationTests.ps1
+```
+Requires TRIGGER_LAB_PASSWORD set, Docker capacity for second container, original rollover files retained. Do not retry if fixture retained without inspecting. Historical regression is limited to existing installer tests 1–5, not full replay of all past runners. SQL and native parser not executed by authoring assistant. Final acceptance must be reviewed from actual logs; Phase 04.6–04.9 still pending.
