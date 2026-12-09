@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03, 04.1–04.4 i 04.5A–E PASS (LAB); Phase 04.5F — cykl życia generacji, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03, 04.1–04.4 i 04.5A–F PASS (LAB); Phase 04.5G — integracja luk, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -73,3 +73,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 04.5F
 [Cykl życia generacji](docs/testing/PHASE-04.5F-STREAM-LIFECYCLE.md). Migracja 0009, instalator domyślnie do wersji 9; przejście wyłącznie dla syntetycznych źródeł LAB.
+
+## Phase 04.5G
+[Integracja luk monitoringu](docs/testing/PHASE-04.5G-GAP-INTEGRATION.md). Migracja 0010; blokada importu i jawne odzyskiwanie dla syntetycznych źródeł.

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$ProjectName='sqlmaniaktriggermonitoring',[string]$ComposeFile='compose.yaml',[switch]$Regression,[ValidateSet(5,6,7,8,9)][int]$TargetVersion=9)
+param([string]$ProjectName='sqlmaniaktriggermonitoring',[string]$ComposeFile='compose.yaml',[switch]$Regression,[ValidateSet(5,6,7,8,9,10)][int]$TargetVersion=10)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Push-Location $root
@@ -15,8 +15,8 @@ try {
   if ($LASTEXITCODE -ne 0) {throw 'SQL query failed.'}
   return ($rows | ForEach-Object {$_.Trim()} | Where-Object {$_})
  }
- $names=@('Repository foundation','Monitoring configuration and object identity','XE blocks raw events and checkpoints','Trigger observations state and incidents','Alert outbox and monitoring health','XE stream identity and cursor resolution','Transactional XE block writer','XE block replay and idempotency','Explicit XE stream generation transition')
- $paths=@('02-migration-0001.sql','03-migration-0002.sql','04-migration-0003.sql','05-migration-0004.sql','06-migration-0005.sql','07-migration-0006.sql','08-migration-0007.sql','09-migration-0008.sql','10-migration-0009.sql')
+ $names=@('Repository foundation','Monitoring configuration and object identity','XE blocks raw events and checkpoints','Trigger observations state and incidents','Alert outbox and monitoring health','XE stream identity and cursor resolution','Transactional XE block writer','XE block replay and idempotency','Explicit XE stream generation transition','XE stream gap integration')
+ $paths=@('02-migration-0001.sql','03-migration-0002.sql','04-migration-0003.sql','05-migration-0004.sql','06-migration-0005.sql','07-migration-0006.sql','08-migration-0007.sql','09-migration-0008.sql','10-migration-0009.sql','11-migration-0010.sql')
  function Get-Ledger {
   $exists=@(Invoke-Scalar "SELECT CASE WHEN OBJECT_ID(N'monitoring.SchemaVersion',N'U') IS NULL THEN 0 ELSE 1 END;" 'SQLManiakTriggerMonitoring')
   if ($exists.Count -ne 1 -or $exists[0] -notin '0','1') {throw 'Unexpected ledger probe.'}
