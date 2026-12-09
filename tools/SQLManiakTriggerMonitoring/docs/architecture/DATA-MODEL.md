@@ -11,14 +11,16 @@ Baza SQLManiakTriggerMonitoring, schemat monitoring. Projekt logiczny, nie gotow
 | TriggerObservation | ObservationId; TriggerId, nullable GenerationId, ObservedState, IdentityStatus, ObservedUTC, raw identity metadata, error |
 | TriggerState | TriggerId PK/FK; GenerationId, CurrentState, LastObservationId, CurrentIncidentId, RowVersion; certainty/timestamps derived from incident |
 | TriggerIncident | IncidentId; TriggerId/GenerationId, OpenedObservationId, FirstObservedDisabledUTC, ConfirmedDisabledSinceUTC, EvidenceWatermarkUTC, ContinuityStatus, ClosedUTC, ClosedObservationId, CloseReason |
-| AlertHistory | AlertId; IncidentId, alert_type, UNIQUE incident/type, status, timestamps, mailitem_id nullable |
-| AlertOutbox | AlertId FK unique; retry_count, next_attempt_utc, lease, last_error |
-| MonitoringRun | RunId; started/ended UTC, status, counters |
-| MonitoringGap | GapId; SourceKey, nullable TriggerKey, start/end UTC, cause |
-| MonitoringError | ErrorId; RunId, stage, error_number, message, UTC |
+| AlertHistory | AlertId; SourceId, incident/gap/error target, AlertType, DecidedUTC, Subject, Body; unique target/type |
+| AlertOutbox | AlertId PK/FK; DispatchStatus, AttemptCount, NextAttemptUTC, LeaseToken, LeaseUntilUTC, MailItemId, EnqueuedUTC, LastError, RowVersion |
+| MonitoringRun | RunId; SourceId, RunType, StartedUTC, HeartbeatUTC, EndedUTC, RunStatus, counters |
+| MonitoringGap | GapId; SourceId, nullable TriggerId/DetectedRunId, GapType, StartedUTC, DetectedUTC, EndedUTC |
+| MonitoringError | ErrorId; SourceId, nullable RunId/TriggerId, Stage, ErrorNumber, ErrorMessage, ErrorUTC |
 
 W Phase 03 rozstrzygnąć dodatkowe encje Source, ObjectGeneration i TransactionEvidence; nie przechowywać hasła. Unikat aktywnego incydentu per TriggerKey (filtered unique index). Nie tworzyć unikatowego indeksu RawEvent na plik/offset lub hash. Blok + wszystkie zdarzenia + checkpoint w jednej transakcji; FK bez niekontrolowanego CASCADE usuwającego historię. Retencja świadoma zależności, indeksy pod polling, import i outbox. Testy: instalacja ponowna bez utraty danych, constraints, rollback i spójność UTC.
 
 Phase 03.3: szczegóły fizycznego modelu XE i kontrakt zapisu: [testy i model](../testing/PHASE-03.3-XE-REPOSITORY.md). Liczność bloku i monotoniczność checkpointu będą egzekwowane przez importer Phase 04, nie przez sam DDL.
 
 Phase 03.4: [model fizyczny i kontrakt](../testing/PHASE-03.4-STATE-REPOSITORY.md). Same ograniczenia nie gwarantują poprawności przejść, potwierdzenia ciągłości ani monotoniczności obserwacji. Te reguły realizuje przyszły writer Phase 05.
+
+Phase 03.5: [model alertów i health](../testing/PHASE-03.5-ALERT-REPOSITORY.md). Status wysyłki tylko w outbox, nie w historii decyzji. Reguły przejść, leasing, retry, wykrycie luk i atomowy writer pozostają do implementacji.

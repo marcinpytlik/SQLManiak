@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03.1–03.3 PASS (LAB); Phase 03.4 — struktury obserwacji i incydentów, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03.1–03.4 PASS (LAB); Phase 03.5 — alert outbox i monitoring health, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -35,3 +35,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 03.4
 [Repozytorium obserwacji i incydentów](docs/testing/PHASE-03.4-STATE-REPOSITORY.md). Wymaga migracji 0001–0003. Nie uruchamiać starszych instalatorów po 0004.
+
+## Phase 03.5
+[Repozytorium alertów i zdrowia monitoringu](docs/testing/PHASE-03.5-ALERT-REPOSITORY.md). Wymaga migracji 0001–0004; nie wysyła wiadomości.
