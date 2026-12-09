@@ -28,7 +28,7 @@ SET @prefix=N'/var/opt/mssql/log/RolloverProbe_'+@run;
 SET @ddl=N'CREATE EVENT SESSION TriggerMonitoringRolloverLabXE ON SERVER
 ADD EVENT sqlserver.sql_statement_completed(WHERE ([sqlserver].[session_id]=('+CONVERT(nvarchar(12),@@SPID)+N') AND [sqlserver].[like_i_sql_unicode_string]([statement],N''%RO_PAYLOAD_MARKER%''))),
 ADD EVENT sqlserver.sp_statement_completed(WHERE ([sqlserver].[session_id]=('+CONVERT(nvarchar(12),@@SPID)+N') AND [sqlserver].[like_i_sql_unicode_string]([statement],N''%RO_PAYLOAD_MARKER%'')))
-ADD TARGET package0.event_file(SET filename=N'''+@prefix+N'.xel'',max_file_size=1,max_rollover_files=4)
+ADD TARGET package0.event_file(SET filename=N'''+@prefix+N'.xel'',max_file_size=2,max_rollover_files=4)
 WITH (MAX_DISPATCH_LATENCY=1 SECONDS,STARTUP_STATE=OFF,EVENT_RETENTION_MODE=ALLOW_SINGLE_EVENT_LOSS);';
 SELECT CONCAT('RO_DDL|',@ddl);
 EXEC sys.sp_executesql @ddl;
@@ -48,7 +48,14 @@ BEGIN
  IF @@ROWCOUNT<>1 THROW 52605,'Rollover target missing.',1;
  SELECT CONCAT('RO_TARGET|',SampleNo,'|',TargetData) FROM #Target WHERE SampleNo=@i;
  SELECT @xml=TRY_CONVERT(xml,TargetData) FROM #Target WHERE SampleNo=@i;
- IF @xml IS NULL OR @xml.value('count(/EventFileTarget/File/@name)','int')<>1 THROW 52606,'Unexpected target XML.',1;
+ IF @xml IS NULL OR @xml.value('count(/EventFileTarget)','int')<>1 THROW 52606,'Unexpected target XML.',1;
+ IF @i=0 AND @xml.value('count(/EventFileTarget/File)','int')=0
+ BEGIN
+  SELECT 'RO_INITIAL_FILE_NOT_YET_OBSERVED';
+ END
+ ELSE
+ BEGIN
+ IF @xml.value('count(/EventFileTarget/File/@name)','int')<>1 THROW 52606,'Unexpected target file XML.',1;
  SET @path=@xml.value('(/EventFileTarget/File/@name)[1]','nvarchar(4000)');
  IF @path IS NULL OR DATALENGTH(@path)>520 OR LEFT(@path,LEN(@prefix)+1) COLLATE Latin1_General_100_BIN2<>(@prefix+N'_') COLLATE Latin1_General_100_BIN2 OR RIGHT(@path,4)<>N'.xel' THROW 52607,'Unexpected isolated path.',1;
  IF @last IS NULL OR @last COLLATE Latin1_General_100_BIN2<>@path COLLATE Latin1_General_100_BIN2
@@ -58,6 +65,7 @@ BEGIN
   SELECT CONCAT('RO_SWITCH|',SCOPE_IDENTITY(),'|',@i,'|',@path);
   SET @last=@path;
  END;
+ END; -- file observation
  IF (SELECT COUNT(*) FROM #Sequence)>=3 BREAK;
  IF @i=60 BREAK;
  SET @j=1;
