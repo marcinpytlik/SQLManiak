@@ -1,5 +1,12 @@
 USE SQLManiakTriggerMonitoring;
 GO
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
 SET NOCOUNT ON;
 DECLARE @id bigint,@again bigint,@g bigint,@source sysname=N'Phase03Lab';
 EXEC monitoring.RegisterTrigger @source,N'TriggerMonitoringLab',N'dbo',N'Orders',N'trg_Orders',@id OUTPUT;

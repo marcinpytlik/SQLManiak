@@ -1,5 +1,12 @@
 USE SQLManiakTriggerMonitoring;
 GO
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET IMPLICIT_TRANSACTIONS OFF;
@@ -17,6 +24,7 @@ BEGIN TRY
  BEGIN
   IF NOT EXISTS(SELECT 1 FROM monitoring.SchemaVersion WHERE MigrationVersion=2 AND MigrationName=N'Monitoring configuration and object identity')
     OR OBJECT_ID(N'monitoring.Source',N'U') IS NULL OR OBJECT_ID(N'monitoring.MonitoredTrigger',N'U') IS NULL OR OBJECT_ID(N'monitoring.ObjectGeneration',N'U') IS NULL
+    OR NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'monitoring.ObjectGeneration') AND name=N'UX_ObjectGeneration_Open' AND is_unique=1 AND has_filter=1 AND is_disabled=0)
     OR OBJECT_ID(N'monitoring.ResolveTrigger',N'P') IS NULL OR OBJECT_ID(N'monitoring.RegisterTrigger',N'P') IS NULL OR OBJECT_ID(N'monitoring.ValidateTrigger',N'P') IS NULL
     THROW 51235,'Migration 0002 drift detected.',1;
  END
@@ -98,6 +106,11 @@ END;');
 AS
 BEGIN
  SET NOCOUNT ON;
+ SET ANSI_PADDING ON;
+ SET ANSI_WARNINGS ON;
+ SET ARITHABORT ON;
+ SET CONCAT_NULL_YIELDS_NULL ON;
+ SET NUMERIC_ROUNDABORT OFF;
  SET XACT_ABORT ON;
  SET @TriggerId=NULL;
  IF @@TRANCOUNT<>0 THROW 51210,''Use independent autocommit connection.'',1;

@@ -12,3 +12,6 @@ From module directory with LAB running:
 pwsh -NoProfile -File ./tests/phase-03.2/Invoke-ConfigurationTests.ps1
 ```
 Tests preserve prior ledger, replay migration, register existing trg_Orders, verify defaults and identity, reject missing trigger, create isolated probe, drop/recreate, verify MISSING/CHANGED and new generation, clean up probe on success. Existing trg_Orders state unchanged. Phase03Lab source and trg_Orders configuration intentionally remain. On failure probe may remain for diagnostics; do not blindly drop it. No runtime tests executed by authoring assistant. Further constraint, permission, timeout and concurrent tests planned for 03.6/07.
+
+## Correction 03.2A
+First LAB run failed with 1934 at filtered index creation (QUOTED_IDENTIFIER OFF in sqlcmd). Migration 0002 not accepted; correction adds explicit filtered-index SET options, sqlcmd -I and preflight for partial migration. Stored procedures are created under QUOTED_IDENTIFIER ON and ANSI_NULLS ON; RegisterTrigger sets runtime DML options. Direct DML on filtered-index tables must use compatible settings. Retry only after preflight; do not delete objects or ledger manually. This correction assumes no successful deployment of the original 0002; if already applied elsewhere, use a separate corrective migration. Runtime acceptance pending.

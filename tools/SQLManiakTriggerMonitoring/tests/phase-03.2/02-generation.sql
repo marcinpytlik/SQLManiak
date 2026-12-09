@@ -7,6 +7,13 @@ EXEC(N'CREATE TRIGGER dbo.trg_Phase032Probe ON dbo.Phase032Probe AFTER INSERT AS
 GO
 USE SQLManiakTriggerMonitoring;
 GO
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
 DECLARE @id bigint,@again bigint,@g bigint,@new bigint;
 BEGIN TRY
  EXEC monitoring.RegisterTrigger N'Phase03Lab',N'TriggerMonitoringLab',N'dbo',N'Phase032Probe',N'trg_Phase032Probe',@id OUTPUT;
