@@ -1,6 +1,6 @@
 # SQLManiak Trigger Monitoring
 
-Status: Phase 03, 04.1–04.4 i 04.5A PASS (LAB); Phase 04.5B — identyfikacja aktywnego pliku, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
+Status: Phase 03, 04.1–04.4 i 04.5A–B PASS (LAB); Phase 04.5C — kompletność aktywnych bloków, testy oczekują na wykonanie. LAB / POC, nie do wdrożenia produkcyjnego.
 
 Cel: alert Database Mail po 60 minutach ciągłego wyłączenia wskazanego triggera DML w SQL Server 2022, bez powtarzania alertu w tym samym incydencie. XE dostarcza kontekst audytowy, sys.triggers stan rzeczywisty, Agent kontroluje co minutę. Nie włączamy triggerów automatycznie.
 
@@ -61,3 +61,6 @@ Dokumentacja opisuje wyniki ręcznych eksperymentów; bazowe skrypty LAB nie aut
 
 ## Phase 04.5B
 [Identyfikacja aktywnego pliku XEL](docs/testing/PHASE-04.5B-ACTIVE-FILE.md). Odczyt targetu może opróżniać bufory; bez trwałych zapisów i bez migracji.
+
+## Phase 04.5C
+[Badanie kompletności aktywnych bloków](docs/testing/PHASE-04.5C-BLOCK-COMPLETENESS.md). Porównanie multisetów, bez trwałego importu; kompletność pozostaje nieudowodniona.
