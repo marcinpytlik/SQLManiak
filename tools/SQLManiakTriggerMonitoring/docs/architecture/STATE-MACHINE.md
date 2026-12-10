@@ -16,6 +16,9 @@ Czasy UTC: EventTimeUTC (instrukcja), FirstObservedDisabledUTC (pierwsza wiarygo
 
 XE DISABLE/ENABLE/ALTER to kandydaci. Rolled back nie zmienia zatwierdzonego stanu. Niejednoznaczny ENABLE pomiędzy pollami narusza pewność, dopóki nie rozstrzygnięto wyniku. Nie utożsamiać kolejności timestampów z kolejnością commit. Nie wolno oznaczać ciągłości jako CONFIRMED jedynie na podstawie dwóch snapshotów. Przy pierwszym odczycie disabled rzeczywisty początek może być nieznany.
 
+## Stan implementacji 0014
+PollTrigger tworzy tylko CONTINUITY_UNCERTAIN po progu i aktualnym DISABLED. UNKNOWN zachowuje incydent tej samej generacji, MISSING zamyka jako REMOVED; explicit replacement zamyka stary incydent. Recovery tylko po wcześniejszym ostrzeżeniu progowym i jeśli włączony. Wszystkie alerty zapisują się do outbox; brak dowodu ciągłości. Poniższy opis CONFIRMED jest docelową polityką, nie zaimplementowanym przepływem.
+
 ## Alert
 Jeśli aktualny stan DISABLED, ciągłość potwierdzona, wiarygodny początek nie jest NULL i DATEADD(minute,60,ConfirmedDisabledSinceUTC)<=SYSUTCDATETIME(), utwórz jeden alert incydentu. Brak pewności: osobny CONTINUITY_UNCERTAIN / obserwowane wyłączenie >=60 min z jawnym zastrzeżeniem, nie potwierdzony alert ciągłości. Polityka docelowa do zatwierdzenia: czy wysyłać ten drugi alert domyślnie. Nie dopuścić do cichego braku ostrzeżenia przy trwałej niepewności.
 

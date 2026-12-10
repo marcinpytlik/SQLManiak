@@ -1,6 +1,31 @@
-# Architektura rozwiązania
-Status: projekt Phase 02.14, implementacja od Phase 03. Zakres MVP: DML triggers na SQL Server 2022, jedna instancja logiczna, wiele baz, alert po 60 minutach. Nie włączamy triggerów automatycznie.
+# Architektura rozwiązania — schema 0014
 
+## Stan rzeczywisty POC
+```mermaid
+flowchart TD
+ P[SQL Agent Poll job] --> A[PollAllTriggers]
+ A --> V[PollTrigger / ValidateTrigger]
+ V --> O[TriggerObservation]
+ O --> S[TriggerState / TriggerIncident]
+ S --> Q[AlertHistory + AlertOutbox]
+ H[CheckHealth ręcznie] --> G[MonitoringGap]
+ G --> Q
+ M[SQL Agent Mail job] --> D[DispatchAlerts]
+ Q --> D
+ D --> B[Database Mail msdb]
+ B --> T[SMTP Mailpit LAB]
+ B --> R[ReconcileMailStatus]
+ R --> Q
+ X[XE event_file] --> E[ReadXeEvidence ręcznie]
+ E -. kontekst diagnostyczny .-> DBA[DBA]
+ X -. zamknięty fixture .-> I[Importer bloków i checkpoint LAB]
+```
+Oba joby domyślnie wyłączone; harmonogram co minutę, ręczne uruchomienie przetestowane. PollAllTriggers ogranicza się do aktywnych lokalnych rejestracji TriggerMonitoringLab. Metadane RC, tożsamość generacji, session applock wspólny z RegisterTrigger; obserwacja przed transakcją zapisu, stan w chwili odczytu, nie w chwili commit. Incydent, obserwacja i alert zapisane atomowo. Domyślnie 60 minut, CONTINUITY_UNCERTAIN; polling nie dowodzi ciągłości. Known state MATCH, UNKNOWN/MISSING nie są ENABLED. CheckHealth manualny, trzy interwały; stale gap zamykany na świeżym rekordzie, niezależnie od metadata gap. ReadXeEvidence materializuje XEL i pokazuje 100 metadanych, bez klasyfikacji lub checkpointu. Writer i replay zaakceptowane na zamkniętym fixture, synthetic-only guard pozostaje.
+
+## Granice trwałości i dostarczenia
+Repository: SQLManiakTriggerMonitoring, schema monitoring, UTC, logiczne źródło, generacje obiektu/strumienia. Blok importu i checkpoint atomowe; deduplikacja po pełnej multiset, nie po samym FileOffset. AlertHistory unikat incydent/typ lub gap/typ; outbox i decyzja atomowe. Dispatch per alert w lokalnej transakcji z msdb, applock; ENQUEUED różne od MAIL_SENT i dostarczenia. AMBIGUOUS wymaga ręcznego uzgodnienia, bez automatycznego resend. Brak guarantee exactly-once SMTP. Restore msdb/repo wymaga wspólnej kontroli.
+
+## Architektura docelowa (projekt, nie stan wdrożony)
 ```mermaid
 flowchart TD
  XE[XE statement + object_altered] --> XEL[Trwałe XEL]
@@ -24,5 +49,5 @@ flowchart TD
 - FCI: wspólny trwały zasób XEL dostępny na wszystkich węzłach, uprawnienia kont usług, repozytorium i Agent w instancji logicznej; test failover osobno. Restart nie zeruje automatycznie incydentu, lecz może naruszyć ciągłość dowodów.
 - Bezpieczeństwo: minimalne uprawnienia, podpisywanie modułów lub dedykowane konto po analizie; surowy SQL może zawierać dane wrażliwe. Dostęp i retencja uzgodnione przed produkcją. Bez sekretów w repo.
 
-## Etapy
-03 schemat i testy integralności; 04 importer; 05 stan/ciągłość; 06 Agent/mail; 07 awarie; 08 FCI i wydajność; 09 pilot/runbook. Bramka produkcyjna pozostaje zamknięta.
+
+Elementy klasyfikacji, aktywnego importu, dowodu ciągłości, automatycznego health i zewnętrznego watchdog pozostają otwarte. Patrz [FCI plan](../FCI-DEPLOYMENT-GUIDE.md), [checklista](../PRODUCTION-CHECKLIST.md).
