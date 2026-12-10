@@ -1,0 +1,38 @@
+{
+  "SqlInstance": "SQLFCI01,1520",
+  "ExpectedServerName": "SQLFCI01",
+  "RequireFCI": true,
+  "RepositoryDatabase": "SQLManiakTriggerMonitoring",
+  "RepositoryDataPath": "D:\\MSSQL\\DATA",
+  "RepositoryLogPath": "L:\\MSSQL\\LOG",
+  "ExtendedEvents": {
+    "Enabled": true,
+    "SessionName": "SQLManiakTriggerMonitoringXE",
+    "FilePath": "X:\\ExtendedEvents\\SQLManiakTriggerMonitoringXE.xel",
+    "MaxFileSizeMB": 20,
+    "MaxRolloverFiles": 10
+  },
+  "Monitoring": {
+    "PollingIntervalSeconds": 60,
+    "AlertThresholdMinutes": 60,
+    "MetadataLockTimeoutMs": 3000,
+    "RecoveryAlertEnabled": true
+  },
+  "DatabaseMail": {
+    "ProfileName": "DBA",
+    "Recipients": "dba@example.test"
+  },
+  "Retention": {
+    "ObservationsDays": 30,
+    "IncidentsDays": 365,
+    "AlertsDays": 365
+  },
+  "Triggers": [
+    {
+      "DatabaseName": "ApplicationDB",
+      "SchemaName": "dbo",
+      "TableName": "Orders",
+      "TriggerName": "trg_Orders"
+    }
+  ]
+}
