@@ -1,0 +1,14 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${TRIGGER_LAB_PASSWORD:?Set TRIGGER_LAB_PASSWORD}"
+      MSSQL_AGENT_ENABLED: "true"
+    ports:
+      - "127.0.0.1:15439:1433"
+    volumes:
+      - trigger-lab-data:/var/opt/mssql
+volumes:
+  trigger-lab-data:

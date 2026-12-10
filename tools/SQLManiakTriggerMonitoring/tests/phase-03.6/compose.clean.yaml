@@ -1,0 +1,11 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${TRIGGER_LAB_PASSWORD:?Set TRIGGER_LAB_PASSWORD}"
+    volumes:
+      - clean-data:/var/opt/mssql
+volumes:
+  clean-data:
